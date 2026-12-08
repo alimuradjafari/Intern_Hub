@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="500" height="500" fill="none">
+  <defs>
+    
+    <mask id="swoosh-underlap">
+      <rect width="500" height="500" fill="white" />
+      <rect x="135" y="210" width="42" height="100" fill="black" />
+    </mask>
+  </defs>
+
+  
+  <path fill="#0C3564" d="
+    M 142 184
+    L 216 146
+    L 216 226
+    L 292 226
+    L 292 146
+    L 360 146
+    L 360 356
+    L 292 396
+    L 292 288
+    L 216 288
+    L 216 404
+    L 142 444
+    Z" />
+
+  
+  <circle cx="179" cy="108" r="40" fill="#00A19D" />
+
+  
+  <g mask="url(#swoosh-underlap)">
+    <path fill="#00A19D" d="
+      M 122 212
+      C 64 268 48 332 76 364
+      C 112 404 242 356 352 268
+      C 438 198 468 122 426 88
+      C 396 64 340 68 282 86
+      C 336 80 380 92 396 116
+      C 418 148 378 212 298 274
+      C 208 344 114 368 94 334
+      C 80 310 92 262 122 212
+      Z" />
+  </g>
+</svg>
