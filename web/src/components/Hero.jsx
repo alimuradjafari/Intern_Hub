@@ -1,3 +1,30 @@
+import FeaturedOpportunity from "./FeaturedOpportunity";
+
+const heroHighlights = [
+  {
+    label: "Verified organisations",
+    icon: (
+      <>
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+        <path d="m9 12 2 2 4-4" />
+      </>
+    ),
+  },
+  {
+    label: "Free for students",
+    icon: <path d="m5 12 4 4L19 6" />,
+  },
+  {
+    label: "300+ opportunities",
+    icon: (
+      <>
+        <rect x="3" y="7" width="18" height="13" rx="2" />
+        <path d="M8 7V4h8v3M3 12h18M10 12v2h4v-2" />
+      </>
+    ),
+  },
+];
+
 export default function Hero() {
   return (
     <section
@@ -66,7 +93,27 @@ export default function Hero() {
             I represent an organisation
           </a>
         </div>
+        <ul className="mt-5.5 flex flex-wrap gap-x-5.25 gap-y-2 text-[10px] leading-3.75 text-[#6e7686]">
+          {heroHighlights.map(({ label, icon }) => (
+            <li key={label} className="flex items-center gap-1.5">
+              <svg
+                aria-hidden="true"
+                className="size-3.75 shrink-0 text-[#16805e]"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                {icon}
+              </svg>
+              {label}
+            </li>
+          ))}
+        </ul>
       </div>
+      <FeaturedOpportunity />
     </section>
   );
 }
