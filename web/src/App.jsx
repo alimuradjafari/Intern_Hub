@@ -1,21 +1,35 @@
-import Header from './components/Header.jsx'
-import Hero from "./components/Hero";
-import InternshipListings from "./components/InternshipListings";
-import HowItWorks from "./components/HowItWorks";
-import ForOrganisations from "./components/ForOrganisations";
-import Footer from "./components/Footer";
+import { Routes, Route } from "react-router";
+
+import HomePage from "./pages/HomePage";
+import SignInPage from "./pages/SignInPage";
+import SignUpPage from "./pages/SignUpPage";
+
+import AuthLayout from "./layouts/AuthLayout";
+import AdminSignInPage from "./pages/AdminSignInPage";
+
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
+import ApprovalPendingPage from "./pages/ApprovalPendingPage";
 
 export default function App() {
   return (
-  <>
-    <Header />
-    <main className="mx-auto max-w-[1600px] px-4 pt-4 lg:px-9.5 lg:pt-8.5">
-      <Hero />
-      <InternshipListings />
-      <HowItWorks />
-      <ForOrganisations />
-    </main>
-    <Footer />
-  </>
-);
+    <Routes>
+      <Route path="/" element={<HomePage />} />
+      <Route path="/terms" element={<h1>Terms of Service</h1>} />
+
+      <Route path="/privacy" element={<h1>Privacy Policy</h1>} />
+
+      <Route element={<AuthLayout />}>
+        <Route path="/login" element={<SignInPage />} />
+        <Route path="/register" element={<SignUpPage />} />
+
+        <Route path="/admin/login" element={<AdminSignInPage />} />
+
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
+
+        <Route path="/approval-pending" element={<ApprovalPendingPage />} />
+      </Route>
+    </Routes>
+  );
 }

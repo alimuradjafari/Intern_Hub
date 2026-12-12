@@ -1,16 +1,17 @@
+import { Link } from "react-router";
 import internHubMark from "../assets/internhub-mark.svg";
 
 export default function Header() {
   return (
     <header className="bg-white text-[#172033]">
       <div className="mx-auto flex h-19 max-w-310 items-center gap-5 px-4 md:px-7">
-        <a
-          href="/"
+        <Link
+          to="/"
           className="mr-auto inline-flex items-center gap-2 font-heading text-xl font-extrabold tracking-tight"
         >
           <img src={internHubMark} alt="" className="size-8" />
           <span>InternHub</span>
-        </a>
+        </Link>
 
         <nav
           aria-label="Main navigation"
@@ -22,13 +23,14 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-4 text-xs font-bold md:ml-6">
-          <a href="/login">Sign in</a>
-          <a
-            href="/register"
+          <Link to="/login">Sign in</Link>
+
+          <Link
+            to="/register"
             className="rounded-lg bg-[#284ad7] px-4 py-3 text-white shadow-sm"
           >
             Create account
-          </a>
+          </Link>
         </div>
       </div>
     </header>

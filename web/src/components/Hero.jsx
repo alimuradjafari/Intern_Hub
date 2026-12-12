@@ -1,4 +1,5 @@
 import FeaturedOpportunity from "./FeaturedOpportunity";
+import { Link } from "react-router";
 
 const heroHighlights = [
   {
@@ -53,8 +54,8 @@ export default function Hero() {
           entire journey in one place.
         </p>
         <div className="mt-7.5 flex flex-wrap gap-2.75">
-          <a
-            href="/register?role=student"
+          <Link
+            to="/register?role=student"
             className="inline-flex h-12.25 items-center justify-center gap-2.25 rounded-[9px] border border-[#2448d8] bg-[#2448d8] px-5.25 text-[13px] font-bold text-white shadow-[0_5px_13px_rgba(36,72,216,0.16)]"
           >
             <svg
@@ -71,10 +72,10 @@ export default function Hero() {
               <path d="M4 21a8 8 0 0 1 16 0" />
             </svg>
             I'm a student
-          </a>
+          </Link>
 
-          <a
-            href="/register?role=organisation"
+          <Link
+            to="/register?role=organisation"
             className="inline-flex h-12.25 items-center justify-center gap-2.25 rounded-[9px] border border-[#d9dde7] bg-white px-5.25 text-[13px] font-bold text-[#273146]"
           >
             <svg
@@ -91,7 +92,7 @@ export default function Hero() {
               <path d="M8 8h2M14 8h2M8 12h2M14 12h2M10 21v-5h4v5" />
             </svg>
             I represent an organisation
-          </a>
+          </Link>
         </div>
         <ul className="mt-5.5 flex flex-wrap gap-x-5.25 gap-y-2 text-[10px] leading-3.75 text-[#6e7686]">
           {heroHighlights.map(({ label, icon }) => (

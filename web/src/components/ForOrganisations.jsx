@@ -1,3 +1,6 @@
+
+import { Link } from "react-router";
+
 export default function ForOrganisations() {
   return (
     <section
@@ -23,8 +26,8 @@ export default function ForOrganisations() {
         </p>
       </div>
 
-      <a
-        href="/register?role=organisation"
+      <Link
+        to="/register?role=organisation"
         className="inline-flex h-11.5 shrink-0 items-center gap-2.25 rounded-[9px] bg-white px-5 text-[11px] font-extrabold text-[#203a9e] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
       >
         Register your organisation
@@ -40,7 +43,7 @@ export default function ForOrganisations() {
         >
           <path d="M5 12h14m-5-5 5 5-5 5" />
         </svg>
-      </a>
+      </Link>
     </section>
   );
 }
