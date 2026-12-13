@@ -1,7 +1,14 @@
 import { useRef } from "react";
+import { ArrowRight, Bookmark, Clock } from "lucide-react";
 
-export default function InternshipCard({ role, isSaved, onToggleSave }) {
+export default function InternshipCard({
+  role,
+  isSaved,
+  onToggleSave,
+  portal = false,
+}) {
   const detailsRef = useRef(null);
+
   const locationLabel =
     role.location === role.workType
       ? role.location
@@ -9,11 +16,14 @@ export default function InternshipCard({ role, isSaved, onToggleSave }) {
 
   return (
     <article
-      className="rounded-[10px] border border-[#e8e9ed] bg-white p-5.25
-             transition-[border-color,box-shadow,translate] duration-200 ease-[ease]
-             hover:border-[#ccd3e9] hover:shadow-[0_14px_35px_rgba(29,46,97,0.063)]
-             motion-safe:hover:-translate-y-0.75"
+      className={`rounded-[10px] border border-[#e8e9ed] bg-white
+        ${portal ? "p-5" : "p-5.25"}
+        transition-[border-color,box-shadow,translate] duration-200
+        hover:border-[#ccd3e9]
+        hover:shadow-[0_14px_35px_rgba(29,46,97,0.063)]
+        motion-safe:hover:-translate-y-0.75`}
     >
+      {/* Company logo and match percentage */}
       <div className="flex items-center gap-2.5">
         <span
           aria-hidden="true"
@@ -26,39 +36,62 @@ export default function InternshipCard({ role, isSaved, onToggleSave }) {
         <span className="rounded-full bg-[#e9f7f1] px-1.75 py-1 text-[8px] font-bold text-[#188263]">
           {role.match}% match
         </span>
+
+        {/* Bookmark */}
         <button
           type="button"
           onClick={onToggleSave}
           aria-label={`Save ${role.title} at ${role.company}`}
           aria-pressed={isSaved}
-          className="ml-auto grid size-8 shrink-0 cursor-pointer place-items-center rounded-md text-[#8e94a0] hover:bg-[#f1f3f7] focus-visible:outline-2 focus-visible:outline-[#2448d8] aria-pressed:text-[#2448d8]"
+          className={`ml-auto grid shrink-0 cursor-pointer place-items-center rounded-md hover:bg-[#f1f3f7] aria-pressed:text-[#2448d8] ${
+            portal
+              ? "size-6.25 text-[#9aa0ad]"
+              : "size-8 text-[#8e94a0]"
+          }`}
         >
-          <svg
-            aria-hidden="true"
-            width="19"
-            height="19"
-            viewBox="0 0 24 24"
+          <Bookmark
+            size={19}
+            strokeWidth={1.8}
             fill={isSaved ? "currentColor" : "none"}
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M6 3h12v18l-6-4-6 4z" />
-          </svg>
+            aria-hidden="true"
+          />
         </button>
       </div>
 
-      <h3 className="mt-3.25 mb-1 font-heading text-sm font-bold text-[#172033]">
+      {/* Internship title */}
+      <h3
+        className={`mt-3.25 mb-1 font-heading text-sm font-bold text-[#172033] ${
+          portal ? "leading-4.75" : ""
+        }`}
+      >
         {role.title}
       </h3>
 
-      <p className="text-[10px] text-[#777f8e]">{role.company}</p>
-
-      <p className="my-2 text-[9px] text-[#8e94a0]">
-        {locationLabel} · {role.weeks} weeks
+      <p className="text-[10px] text-[#777f8e]">
+        {role.company}
       </p>
 
+      {/* Location and duration */}
+      <p
+        className={`text-[9px] text-[#8e94a0] ${
+          portal ? "flex items-center gap-1.5" : "my-2"
+        }`}
+      >
+        {locationLabel}
+
+        {portal ? (
+          <span
+            aria-hidden="true"
+            className="size-0.75 rounded-full bg-[#c5cad3]"
+          />
+        ) : (
+          " · "
+        )}
+
+        {role.weeks} weeks
+      </p>
+
+      {/* Skills */}
       <ul className="flex flex-wrap gap-1.25">
         {role.skills.map((skill) => (
           <li
@@ -69,19 +102,14 @@ export default function InternshipCard({ role, isSaved, onToggleSave }) {
           </li>
         ))}
       </ul>
-      <footer className="mt-3 flex items-center gap-1.25 border-t border-[#e8e9ed] pt-2.75 text-[8px] text-[#8e94a1]">
-        <svg
-          aria-hidden="true"
-          className="size-3.75"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-        >
-          <circle cx="12" cy="12" r="9" />
-          <path d="M12 7v5l3 2" />
-        </svg>
+
+      {/* Card footer */}
+      <footer
+        className={`mt-3 flex items-center gap-1.25 border-t pt-2.75 text-[8px] text-[#8e94a1] ${
+          portal ? "border-[#eeeef1]" : "border-[#e8e9ed]"
+        }`}
+      >
+        <Clock size={15} strokeWidth={1.8} />
 
         <span>Closes {role.closingDate}</span>
 
@@ -90,35 +118,63 @@ export default function InternshipCard({ role, isSaved, onToggleSave }) {
           aria-haspopup="dialog"
           aria-label={`View role: ${role.title} at ${role.company}`}
           onClick={() => detailsRef.current.showModal()}
-          className="ml-auto inline-flex cursor-pointer items-center gap-1 rounded-sm text-[9px] font-bold text-[#2448d8] hover:underline"
+          className="ml-auto inline-flex cursor-pointer items-center gap-1 text-[9px] font-bold text-[#2448d8] hover:underline"
         >
-          View role{" "}
-          <span aria-hidden="true" className="text-sm">
-            →
-          </span>
+          View role
+
+          {portal ? (
+            <ArrowRight size={15} strokeWidth={1.8} />
+          ) : (
+            <span className="text-sm">→</span>
+          )}
         </button>
       </footer>
 
+      {/* Role details dialog */}
       <dialog
         ref={detailsRef}
         aria-label={`${role.title} at ${role.company}`}
         className="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-[#e8e9ed] bg-white p-6 text-[#172033] shadow-xl backdrop:bg-black/35"
       >
-        <h2 className="font-heading text-xl font-bold">{role.title}</h2>
-        <p className="mt-1 text-sm text-[#687085]">{role.company}</p>
+        <h2 className="font-heading text-xl font-bold">
+          {role.title}
+        </h2>
+
+        <p className="mt-1 text-sm text-[#687085]">
+          {role.company}
+        </p>
 
         <dl className="my-5 grid grid-cols-[auto_1fr] gap-x-5 gap-y-2 text-sm">
           <dt className="text-[#687085]">Location</dt>
           <dd>{locationLabel}</dd>
+
           <dt className="text-[#687085]">Duration</dt>
           <dd>{role.weeks} weeks</dd>
+
           <dt className="text-[#687085]">Skills</dt>
           <dd>{role.skills.join(", ")}</dd>
+
           <dt className="text-[#687085]">Closes</dt>
           <dd>{role.closingDate}</dd>
         </dl>
 
-        <form method="dialog">
+        {portal && (
+          <p className="mb-4 text-xs font-bold text-[#188263]">
+            {role.match}% match
+          </p>
+        )}
+
+        <form method="dialog" className="flex flex-wrap items-center gap-3">
+          {portal && (
+            <button
+              type="button"
+              onClick={onToggleSave}
+              className="cursor-pointer rounded-lg border border-[#dfe2e8] px-4 py-2 text-sm font-bold text-[#2448d8]"
+            >
+              {isSaved ? "Remove from saved" : "Save role"}
+            </button>
+          )}
+
           <button className="cursor-pointer rounded-lg bg-[#2448d8] px-4 py-2 text-sm font-bold text-white">
             Close
           </button>

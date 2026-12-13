@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router";
+import { Routes, Route, Navigate } from "react-router";
 
 import HomePage from "./pages/HomePage";
 import SignInPage from "./pages/SignInPage";
@@ -10,6 +10,16 @@ import AdminSignInPage from "./pages/AdminSignInPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 import ApprovalPendingPage from "./pages/ApprovalPendingPage";
+
+import DashboardLayout from "./layouts/DashboardLayout";
+import StudentDashboard from "./pages/student/StudentDashboard";
+
+import { studentNavigation } from "./data/studentNavigation";
+import InternshipListings from "./components/InternshipListings";
+
+import MyApplications from "./pages/student/MyApplications";
+import InternshipWorkspace from "./pages/student/InternshipWorkspace";
+import MyProfile from "./pages/student/MyProfile";
 
 export default function App() {
   return (
@@ -30,6 +40,28 @@ export default function App() {
 
         <Route path="/approval-pending" element={<ApprovalPendingPage />} />
       </Route>
+
+      {/* Student portal development preview */}
+      {import.meta.env.DEV && (
+        <Route
+          path="/student"
+          element={<DashboardLayout items={studentNavigation} />}
+        >
+          <Route index element={<Navigate to="dashboard" replace />} />
+
+          <Route path="dashboard" element={<StudentDashboard />} />
+
+          <Route path="internships" element={<InternshipListings portal />} />
+
+          <Route path="applications" element={<MyApplications />} />
+
+          <Route path="workspace" element={<InternshipWorkspace />} />
+
+          <Route path="profile" element={<MyProfile />} />
+
+          <Route path="support" element={<h1>Help centre</h1>} />
+        </Route>
+      )}
     </Routes>
   );
 }

@@ -7,6 +7,7 @@ export const internships = [
     skills: ["React", "TypeScript", "Figma"],
     match: 94,
     weeks: 12,
+    closingDate: "Dec 12",
     logoColor: "#2448d8",
   },
   {
@@ -17,6 +18,7 @@ export const internships = [
     skills: ["AWS", "Docker", "Node.js"],
     match: 88,
     weeks: 16,
+    closingDate: "Dec 12",
     logoColor: "#0b8261",
   },
   {
@@ -27,6 +29,7 @@ export const internships = [
     skills: ["Figma", "UX research"],
     match: 82,
     weeks: 10,
+    closingDate: "Dec 12",
     logoColor: "#a44a8b",
   },
   {
@@ -37,6 +40,7 @@ export const internships = [
     skills: ["Python", "SQL", "Power BI"],
     match: 90,
     weeks: 12,
+    closingDate: "Dec 12",
     logoColor: "#d15d42",
   },
   {
@@ -47,6 +51,7 @@ export const internships = [
     skills: ["Figma", "Prototyping", "UX"],
     match: 86,
     weeks: 8,
+    closingDate: "Dec 12",
     logoColor: "#7950b5",
   },
   {
@@ -57,6 +62,7 @@ export const internships = [
     skills: ["JavaScript", "Node.js", "Git"],
     match: 84,
     weeks: 16,
+    closingDate: "Dec 12",
     logoColor: "#147b8c",
   },
 ];
