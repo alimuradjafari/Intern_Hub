@@ -16,3 +16,25 @@
     font-family: var(--font-heading);
   }
 }
+
+/* Prevent background scrolling while the mobile menu is open */
+html:has(#workspace-menu[open]) {
+  overflow: hidden;
+}
+
+/* Mobile sidebar opening animation */
+@media (prefers-reduced-motion: no-preference) {
+  #workspace-menu[open] {
+    animation: open-menu 180ms ease-out;
+  }
+
+  @keyframes open-menu {
+    from {
+      transform: translateX(-100%);
+    }
+
+    to {
+      transform: translateX(0);
+    }
+  }
+}

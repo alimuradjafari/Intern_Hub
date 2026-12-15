@@ -29,7 +29,7 @@ export default function DashboardLayout({ items }) {
       <DashboardSidebar items={items} />
 
       <div className="min-w-0 lg:ml-63">
-        <DashboardHeader {...user} />
+        <DashboardHeader {...user} items={items} />
 
         <main className="mx-auto max-w-400 px-5 pt-6 sm:px-7 lg:px-9.5 lg:pt-8.5">
           <Outlet

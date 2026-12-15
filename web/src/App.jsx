@@ -21,6 +21,8 @@ import MyApplications from "./pages/student/MyApplications";
 import InternshipWorkspace from "./pages/student/InternshipWorkspace";
 import MyProfile from "./pages/student/MyProfile";
 
+import HelpCentre from "./pages/student/HelpCentre";
+
 export default function App() {
   return (
     <Routes>
@@ -59,7 +61,7 @@ export default function App() {
 
           <Route path="profile" element={<MyProfile />} />
 
-          <Route path="support" element={<h1>Help centre</h1>} />
+          <Route path="support" element={<HelpCentre />} />
         </Route>
       )}
     </Routes>
