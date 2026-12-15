@@ -15,6 +15,7 @@ export default function DashboardHeader({
   role,
   initials,
   items,
+  notice,
 }) {
   const inputRef = useRef(null);
 
@@ -136,8 +137,8 @@ export default function DashboardHeader({
           </h2>
 
           <p className="mt-2 text-xs">
-            Welcome to InternHub! Complete your student
-            profile.
+            {notice ??
+              "Welcome to InternHub! Complete your student profile."}
           </p>
         </div>
 

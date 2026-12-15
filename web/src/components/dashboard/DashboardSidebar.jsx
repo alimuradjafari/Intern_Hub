@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { Link, NavLink, useLocation } from "react-router";
 import { LogOut, Menu, X } from "lucide-react";
 
@@ -11,15 +11,13 @@ export function MobileMenu({ items }) {
   const location = useLocation();
 
   // Close the mobile menu when the route changes
-  useEffect(() => {
+  useLayoutEffect(() => {
     dialog.current.close();
   }, [location]);
 
   // Close the mobile menu when switching to desktop
   useEffect(() => {
-    const desktop = window.matchMedia(
-      "(min-width: 64rem)"
-    );
+    const desktop = window.matchMedia("(min-width: 64rem)");
 
     function closeOnDesktop() {
       if (desktop.matches) {
@@ -27,16 +25,10 @@ export function MobileMenu({ items }) {
       }
     }
 
-    desktop.addEventListener(
-      "change",
-      closeOnDesktop
-    );
+    desktop.addEventListener("change", closeOnDesktop);
 
     return () => {
-      desktop.removeEventListener(
-        "change",
-        closeOnDesktop
-      );
+      desktop.removeEventListener("change", closeOnDesktop);
     };
   }, []);
 
@@ -58,7 +50,11 @@ export function MobileMenu({ items }) {
       <dialog
         id="workspace-menu"
         ref={dialog}
-        aria-label="Student navigation"
+        aria-label={
+          location.pathname.startsWith("/organisation/")
+            ? "Organisation navigation"
+            : "Student navigation"
+        }
         onClick={(event) => {
           if (event.target === event.currentTarget) {
             dialog.current.close();
@@ -83,10 +79,9 @@ export function MobileMenu({ items }) {
 }
 
 // Shared desktop and mobile sidebar
-export default function DashboardSidebar({
-  items,
-  mobile = false,
-}) {
+export default function DashboardSidebar({ items, mobile = false }) {
+  const org = useLocation().pathname.startsWith("/organisation/");
+
   const position = mobile
     ? "flex min-h-full"
     : "fixed inset-y-0 left-0 z-40 hidden w-63 overflow-y-auto lg:flex";
@@ -103,54 +98,40 @@ export default function DashboardSidebar({
         to="/"
         className="flex w-fit items-center gap-2.5 px-2.5 font-heading text-xl font-extrabold tracking-[-0.7px] text-[#172256]"
       >
-        <img
-          src={internHubMark}
-          alt=""
-          className="size-7.25"
-        />
-
+        <img src={internHubMark} alt="" className="size-7.25" />
         InternHub
       </Link>
 
       {/* Navigation */}
-      <nav
-        aria-label="Workspace"
-        className="mt-9.25"
-      >
+      <nav aria-label="Workspace" className="mt-9.25">
         <p className="mb-2.5 px-3 text-[10px] font-bold tracking-[1.5px] text-[#a0a5b2] uppercase">
           Workspace
         </p>
 
         <div className="grid gap-0.75">
-          {items.map(
-            ({ label, path, icon: Icon, badge }) => (
-              <NavLink
-                key={path}
-                to={path}
-                className={({ isActive }) =>
-                  `flex h-11.25 items-center gap-3 rounded-[10px] px-3 text-sm transition-colors ${
-                    isActive
-                      ? "bg-[#eef1ff] font-semibold text-[#2448d8]"
-                      : "text-[#5f6675] hover:bg-[#f7f8fb] hover:text-[#2448d8]"
-                  }`
-                }
-              >
-                <Icon
-                  size={20}
-                  strokeWidth={1.7}
-                  aria-hidden="true"
-                />
+          {items.map(({ label, path, icon: Icon, badge }) => (
+            <NavLink
+              key={path}
+              to={path}
+              className={({ isActive }) =>
+                `flex h-11.25 items-center gap-3 rounded-[10px] px-3 text-sm transition-colors ${
+                  isActive
+                    ? "bg-[#eef1ff] font-semibold text-[#2448d8]"
+                    : "text-[#5f6675] hover:bg-[#f7f8fb] hover:text-[#2448d8]"
+                }`
+              }
+            >
+              <Icon size={20} strokeWidth={1.7} aria-hidden="true" />
 
-                {label}
+              {label}
 
-                {badge > 0 && (
-                  <span className="ml-auto grid h-5.25 min-w-5.75 shrink-0 place-items-center rounded-full bg-[#dce3ff] px-1.5 text-[10px] font-bold text-[#475677]">
-                    {badge}
-                  </span>
-                )}
-              </NavLink>
-            )
-          )}
+              {badge > 0 && (
+                <span className="ml-auto grid h-5.25 min-w-5.75 shrink-0 place-items-center rounded-full bg-[#dce3ff] px-1.5 text-[10px] font-bold text-[#475677]">
+                  {badge}
+                </span>
+              )}
+            </NavLink>
+          ))}
         </div>
       </nav>
 
@@ -165,9 +146,7 @@ export default function DashboardSidebar({
             ?
           </span>
 
-          <p className="mt-3 text-[11px] font-bold">
-            Need help?
-          </p>
+          <p className="mt-3 text-[11px] font-bold">Need help?</p>
 
           <p className="mt-1 text-[9px] text-[#687085]">
             Visit our help centre or contact support.
@@ -183,14 +162,11 @@ export default function DashboardSidebar({
 
         {/* Logout */}
         <Link
-          to="/login"
+          to={org ? "/login?role=organisation" : "/login"}
           replace
           className="mt-2.5 flex h-11.25 items-center gap-3 px-3 text-sm text-[#687085] hover:text-[#2448d8]"
         >
-          <LogOut
-            size={18}
-            aria-hidden="true"
-          />
+          <LogOut size={18} aria-hidden="true" />
 
           Log out
         </Link>

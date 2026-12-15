@@ -30,6 +30,15 @@ export default function SignInPage() {
 
       <RoleSelector />
 
+      {import.meta.env.DEV && isOrganisation && (
+        <Link
+          to="/organisation"
+          className="mb-4 block text-center text-xs font-bold text-[#2448d8] hover:underline"
+        >
+          Preview organisation portal
+        </Link>
+      )}
+
       <form
         key={role}
         onSubmit={handleSubmit}
