@@ -51,9 +51,13 @@ export function MobileMenu({ items }) {
         id="workspace-menu"
         ref={dialog}
         aria-label={
-          location.pathname.startsWith("/organisation/")
-            ? "Organisation navigation"
-            : "Student navigation"
+          location.pathname.startsWith("/admin/")
+            ? "Administrator navigation"
+            : location.pathname.startsWith(
+                  "/organisation/",
+                )
+              ? "Organisation navigation"
+              : "Student navigation"
         }
         onClick={(event) => {
           if (event.target === event.currentTarget) {
@@ -80,7 +84,13 @@ export function MobileMenu({ items }) {
 
 // Shared desktop and mobile sidebar
 export default function DashboardSidebar({ items, mobile = false }) {
-  const org = useLocation().pathname.startsWith("/organisation/");
+  const { pathname } = useLocation();
+
+  const logout = pathname.startsWith("/admin/")
+    ? "/admin/login"
+    : pathname.startsWith("/organisation/")
+      ? "/login?role=organisation"
+      : "/login";
 
   const position = mobile
     ? "flex min-h-full"
@@ -162,11 +172,14 @@ export default function DashboardSidebar({ items, mobile = false }) {
 
         {/* Logout */}
         <Link
-          to={org ? "/login?role=organisation" : "/login"}
+          to={logout}
           replace
           className="mt-2.5 flex h-11.25 items-center gap-3 px-3 text-sm text-[#687085] hover:text-[#2448d8]"
         >
-          <LogOut size={18} aria-hidden="true" />
+          <LogOut
+            size={18}
+            aria-hidden="true"
+          />
 
           Log out
         </Link>

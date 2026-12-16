@@ -37,6 +37,15 @@ import {
   Support,
 } from "./pages/organisation/Portal";
 
+import {
+  AdminLayout,
+  AdminOverview,
+  Directory,
+  Moderation,
+  AdminSettings,
+  AdminExtras,
+} from "./pages/AdminPortal";
+
 export default function App() {
   return (
     <Routes>
@@ -191,6 +200,70 @@ export default function App() {
           <Route
             path="support"
             element={<Support />}
+          />
+        </Route>
+      )}
+
+      {/* ADMINISTRATION PORTAL */}
+
+      {import.meta.env.DEV && (
+        <Route
+          path="/admin"
+          element={<AdminLayout />}
+        >
+          <Route
+            index
+            element={
+              <Navigate
+                to="overview"
+                replace
+              />
+            }
+          />
+
+          <Route
+            path="overview"
+            element={<AdminOverview />}
+          />
+
+          <Route
+            path="approvals"
+            element={<Directory />}
+          />
+
+          <Route
+            path="users"
+            element={<Directory accounts />}
+          />
+
+          <Route
+            path="moderation"
+            element={<Moderation />}
+          />
+
+          <Route
+            path="settings"
+            element={<AdminSettings />}
+          />
+
+          <Route
+            path="profile"
+            element={
+              <Navigate
+                to="../settings"
+                replace
+              />
+            }
+          />
+
+          <Route
+            path="internships"
+            element={<AdminExtras />}
+          />
+
+          <Route
+            path="support"
+            element={<AdminExtras help />}
           />
         </Route>
       )}

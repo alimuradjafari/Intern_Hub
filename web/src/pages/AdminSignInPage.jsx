@@ -51,6 +51,16 @@ export default function AdminSignInPage() {
         </div>
       </div>
 
+      {/* Administrator preview */}
+      {import.meta.env.DEV && (
+        <Link
+          to="/admin"
+          className="mb-4 block text-center text-xs font-bold text-[#2448d8] hover:underline"
+        >
+          Preview administration portal
+        </Link>
+      )}
+
       {/* Administrator login form */}
       <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
         <FormInput

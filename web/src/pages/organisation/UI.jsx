@@ -47,24 +47,26 @@ export function Heading({ tag, title, sub, children }) {
 export function Stats({ rows }) {
   return (
     <div className="mb-4.25 grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
-      {rows.map(([icon, label, value, hint, action], i) => (
-        <div key={label} className="relative">
-          <StatCard
-            icon={icon}
-            label={label}
-            value={value}
-            hint={hint}
-            iconClass={colors[i]}
-          />
+      {rows.map(
+        ([icon, label, value, hint, action, color], i) => (
+          <div key={label} className="relative">
+            <StatCard
+              icon={icon}
+              label={label}
+              value={value}
+              hint={hint}
+              iconClass={colors[color ?? i]}
+            />
 
-          <button
-            type="button"
-            aria-label={"View " + label}
-            onClick={action}
-            className="absolute inset-0 cursor-pointer rounded-[11px] hover:ring-1 hover:ring-[#cdd6ff]"
-          />
-        </div>
-      ))}
+            <button
+              type="button"
+              aria-label={"View " + label}
+              onClick={action}
+              className="absolute inset-0 cursor-pointer rounded-[11px] hover:ring-1 hover:ring-[#cdd6ff]"
+            />
+          </div>
+        ),
+      )}
     </div>
   );
 }
@@ -240,10 +242,15 @@ export function Modal({ model, close }) {
 
 // PAGINATION
 
-export function Pages({ items, render, grid = "" }) {
+export function Pages({
+  items,
+  render,
+  grid = "",
+  size = 4,
+}) {
   const [page, setPage] = useState(0);
 
-  const count = Math.ceil(items.length / 4);
+  const count = Math.ceil(items.length / size);
 
   const current = Math.max(
     0,
@@ -262,7 +269,10 @@ export function Pages({ items, render, grid = "" }) {
     <>
       <div className={grid}>
         {items
-          .slice(current * 4, current * 4 + 4)
+          .slice(
+            current * size,
+            (current + 1) * size,
+          )
           .map(render)}
       </div>
 
