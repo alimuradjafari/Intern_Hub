@@ -5,13 +5,10 @@ import AuthHeader from "../components/AuthHeader";
 import FormInput from "../components/FormInput";
 import PasswordInput from "../components/PasswordInput";
 import AuthButton from "../components/AuthButton";
+import useSignIn from "../auth/useSignIn";
 
 export default function AdminSignInPage() {
-  function handleSubmit(event) {
-    event.preventDefault();
-
-    // Administrator authentication API will be connected later.
-  }
+  const { handleSubmit, busy, error } = useSignIn("admin");
 
   return (
     <div>
@@ -51,16 +48,6 @@ export default function AdminSignInPage() {
         </div>
       </div>
 
-      {/* Administrator preview */}
-      {import.meta.env.DEV && (
-        <Link
-          to="/admin"
-          className="mb-4 block text-center text-xs font-bold text-[#2448d8] hover:underline"
-        >
-          Preview administration portal
-        </Link>
-      )}
-
       {/* Administrator login form */}
       <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
         <FormInput
@@ -82,6 +69,7 @@ export default function AdminSignInPage() {
         {/* Forgot password */}
         <div className="flex justify-end">
           <Link
+            to="/forgot-password?role=admin"
             className="inline-flex min-h-11 items-center
             text-xs font-bold text-[#2448d8]
             transition-colors hover:text-[#1936ad]
@@ -92,7 +80,15 @@ export default function AdminSignInPage() {
         </div>
 
         {/* Sign in button */}
-        <AuthButton>Sign in as administrator</AuthButton>
+        {error && (
+          <p role="alert" className="text-xs text-red-700">
+            {error}
+          </p>
+        )}
+
+        <AuthButton disabled={busy}>
+          {busy ? "Signing in…" : "Sign in as administrator"}
+        </AuthButton>
       </form>
 
       {/* Regular sign in */}

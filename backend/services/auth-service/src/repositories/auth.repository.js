@@ -1,8 +1,12 @@
 import Account from "../models/account.model.js";
 
 class AuthRepository {
-  // Create a new account
-  async createAccount({ email, passwordHash, role, termsAcceptedAt }) {
+  async createAccount({
+    email,
+    passwordHash,
+    role,
+    termsAcceptedAt,
+  }) {
     return Account.create({
       email,
       passwordHash,
@@ -11,25 +15,28 @@ class AuthRepository {
     });
   }
 
-  // Find an account by email
   async findByEmail(email) {
     return Account.findOne({ email });
   }
 
-  // Find an account for login
   async findForLogin(email) {
-    return Account.findOne({ email }).select("+passwordHash");
+    return Account.findOne({ email }).select(
+      "+passwordHash"
+    );
   }
 
-  // Find an account by ID
   async findById(accountId) {
     return Account.findById(accountId);
   }
 
-  // Update the last successful login
-  async updateLastLogin(accountId) {
-    return Account.findByIdAndUpdate(
-      accountId,
+  async updateLastLogin(account) {
+    return Account.findOneAndUpdate(
+      {
+        _id: account.id,
+        role: account.role,
+        status: "active",
+        passwordHash: account.passwordHash,
+      },
       {
         $set: {
           lastLogin: new Date(),
@@ -38,7 +45,7 @@ class AuthRepository {
       {
         returnDocument: "after",
         runValidators: true,
-      },
+      }
     );
   }
 }

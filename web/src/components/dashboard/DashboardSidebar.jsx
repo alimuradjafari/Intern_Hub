@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { Link, NavLink, useLocation } from "react-router";
-import { LogOut, Menu, X } from "lucide-react";
+import {Menu, X } from "lucide-react";
 
 import internHubMark from "../../assets/internhub-mark.svg";
+import LogoutButton from "../../auth/LogoutButton";
 
 // Mobile navigation drawer
 export function MobileMenu({ items }) {
@@ -84,14 +85,6 @@ export function MobileMenu({ items }) {
 
 // Shared desktop and mobile sidebar
 export default function DashboardSidebar({ items, mobile = false }) {
-  const { pathname } = useLocation();
-
-  const logout = pathname.startsWith("/admin/")
-    ? "/admin/login"
-    : pathname.startsWith("/organisation/")
-      ? "/login?role=organisation"
-      : "/login";
-
   const position = mobile
     ? "flex min-h-full"
     : "fixed inset-y-0 left-0 z-40 hidden w-63 overflow-y-auto lg:flex";
@@ -171,18 +164,7 @@ export default function DashboardSidebar({ items, mobile = false }) {
         </div>
 
         {/* Logout */}
-        <Link
-          to={logout}
-          replace
-          className="mt-2.5 flex h-11.25 items-center gap-3 px-3 text-sm text-[#687085] hover:text-[#2448d8]"
-        >
-          <LogOut
-            size={18}
-            aria-hidden="true"
-          />
-
-          Log out
-        </Link>
+        <LogoutButton />
       </div>
     </aside>
   );

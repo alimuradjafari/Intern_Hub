@@ -6,6 +6,7 @@ import RoleSelector from "../components/RoleSelector";
 import FormInput from "../components/FormInput";
 import PasswordInput from "../components/PasswordInput";
 import AuthButton from "../components/AuthButton";
+import useSignIn from "../auth/useSignIn";
 
 export default function SignInPage() {
   const [searchParams] = useSearchParams();
@@ -14,11 +15,7 @@ export default function SignInPage() {
 
   const role = isOrganisation ? "organisation" : "student";
 
-  function handleSubmit(event) {
-    event.preventDefault();
-
-    // Authentication API will be connected later.
-  }
+  const { handleSubmit, busy, error, savedEmail } = useSignIn(role);
 
   return (
     <div>
@@ -30,15 +27,6 @@ export default function SignInPage() {
 
       <RoleSelector />
 
-      {import.meta.env.DEV && isOrganisation && (
-        <Link
-          to="/organisation"
-          className="mb-4 block text-center text-xs font-bold text-[#2448d8] hover:underline"
-        >
-          Preview organisation portal
-        </Link>
-      )}
-
       <form
         key={role}
         onSubmit={handleSubmit}
@@ -49,6 +37,7 @@ export default function SignInPage() {
           label={isOrganisation ? "Work email" : "Email address"}
           type="email"
           name="email"
+          defaultValue={savedEmail}
           placeholder={
             isOrganisation ? "you@company.com" : "you@university.edu"
           }
@@ -74,10 +63,11 @@ export default function SignInPage() {
             <input
               type="checkbox"
               name="rememberMe"
-              className="size-4.5 cursor-pointer accent-[#2448d8]
-                lg:size-3.5"
+              defaultChecked={Boolean(savedEmail)}
+              className="size-4.5 cursor-pointer
+                accent-[#2448d8] lg:size-3.5"
             />
-            Remember me
+            Remember email
           </label>
 
           <Link
@@ -92,7 +82,15 @@ export default function SignInPage() {
         </div>
 
         {/* Sign in button */}
-        <AuthButton>Sign in</AuthButton>
+        {error && (
+          <p role="alert" className="text-xs text-red-700">
+            {error}
+          </p>
+        )}
+
+        <AuthButton disabled={busy}>
+          {busy ? "Signing in…" : "Sign in"}
+        </AuthButton>
       </form>
 
       {/* Create account */}

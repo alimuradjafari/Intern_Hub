@@ -1,29 +1,40 @@
+import { randomUUID } from "node:crypto";
+
 import bcrypt from "bcrypt";
 
 import authRepository from "../repositories/auth.repository.js";
+
+import sessions from "../repositories/session.repository.js";
+
+import {
+  signAccessToken,
+} from "../utils/token.js";
+
+import {
+  createRefreshToken,
+  hashRefreshToken,
+} from "../utils/refreshToken.js";
+
+// Register account
 
 export async function registerAccount({
   email,
   password,
   role,
 }) {
-  // Hash the password
   const passwordHash = await bcrypt.hash(
     password,
-    12,
+    12
   );
 
   try {
-    // Create the account
-    const account =
-      await authRepository.createAccount({
-        email,
-        passwordHash,
-        role,
-        termsAcceptedAt: new Date(),
-      });
+    const account = await authRepository.createAccount({
+      email,
+      passwordHash,
+      role,
+      termsAcceptedAt: new Date(),
+    });
 
-    // Return safe account information
     return {
       id: account.id,
       email: account.email,
@@ -31,7 +42,6 @@ export async function registerAccount({
       status: account.status,
     };
   } catch (error) {
-    // Handle duplicate email addresses
     if (
       error.code === 11000 &&
       error.keyPattern?.email
@@ -41,4 +51,128 @@ export async function registerAccount({
 
     throw error;
   }
+}
+
+const dummyHash = await bcrypt.hash(
+  randomUUID(),
+  12
+);
+
+// Login account
+
+export async function loginAccount({
+  email,
+  password,
+  role,
+}) {
+  const account =
+    await authRepository.findForLogin(email);
+
+  const matches = await bcrypt.compare(
+    password,
+    account?.passwordHash ?? dummyHash
+  );
+
+  if (
+    !account ||
+    !matches ||
+    account.role !== role ||
+    account.status !== "active"
+  ) {
+    return null;
+  }
+
+  const current =
+    await authRepository.updateLastLogin(account);
+
+  if (!current) {
+    return null;
+  }
+
+  const fresh = createRefreshToken();
+
+  const session = await sessions.create(
+    current.id,
+    fresh
+  );
+
+  return buildResult(
+    current,
+    session,
+    fresh.token
+  );
+}
+
+// Prepare authentication result
+
+function buildResult(account, session, token) {
+  return {
+    cookieValue: [
+      session.id,
+      account.role,
+      token,
+    ].join("."),
+
+    expiresAt: session.expiresAt,
+
+    accessToken: signAccessToken(
+      account,
+      session.id
+    ),
+
+    account: {
+      id: account.id,
+      email: account.email,
+      role: account.role,
+      lastLogin: account.lastLogin,
+    },
+  };
+}
+
+// Refresh session
+
+export async function refreshSession({
+  id,
+  role,
+  token,
+}) {
+  const fresh = createRefreshToken();
+
+  const session = await sessions.rotate(
+    id,
+    hashRefreshToken(token),
+    fresh.tokenHash
+  );
+
+  if (!session) {
+    await sessions.revoke(id);
+
+    return null;
+  }
+
+  const account = await authRepository.findById(
+    session.accountId
+  );
+
+  if (
+    !account ||
+    account.status !== "active" ||
+    account.role !== role
+  ) {
+    await sessions.revoke(id);
+
+    return null;
+  }
+
+  return buildResult(
+    account,
+    session,
+    fresh.token
+  );
+}
+
+// Logout session
+
+export async function logoutSession(id) {
+  await sessions.revoke(id);
 }
