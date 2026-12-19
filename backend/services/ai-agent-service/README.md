@@ -6,6 +6,8 @@ The service trusts student identity only when supplied by an authenticated backe
 
 Development email delivery is disabled unless both the platform setting and `EMAIL_DELIVERY_ENABLED=true` explicitly enable it.
 
+`GROQ_MODEL` optionally selects the primary extraction model and defaults to `openai/gpt-oss-120b`. Unavailable models fall back safely without exposing CV content in logs.
+
 Run locally:
 
 ```powershell

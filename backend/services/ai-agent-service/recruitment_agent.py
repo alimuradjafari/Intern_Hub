@@ -1,4 +1,5 @@
 import json
+import os
 from datetime import datetime, timezone
 from bson import ObjectId
 from langgraph.graph import StateGraph, END
@@ -13,7 +14,14 @@ def node_perceive_extract(state: AgentState) -> AgentState:
     if state["mode"] == "student_to_jobs":
         trace.append("[PERCEIVE] Extracting resume fields via Groq...")
         comp = None
-        for m in ["llama-3.3-70b-versatile", "llama-3.1-8b-instant", "openai/gpt-oss-120b"]:
+        configured_model = os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b")
+        models = list(dict.fromkeys([
+            configured_model,
+            "openai/gpt-oss-120b",
+            "llama-3.3-70b-versatile",
+            "llama-3.1-8b-instant",
+        ]))
+        for m in models:
             try:
                 comp = groq_client.chat.completions.create(
                     model=m, temperature=0.0, response_format={"type": "json_object"},
