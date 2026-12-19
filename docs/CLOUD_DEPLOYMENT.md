@@ -1,43 +1,55 @@
-# InternHub Cloud Deployment
+# InternHub Cloud Setup
 
-This document records the container and Kubernetes learning path for the in-scope Student and Organisation platform. The administration service remains deferred.
+This guide explains our Docker and Kubernetes work in simple steps. For now, it covers the Student and Organisation system. We will add the Administration service later.
 
-## Phase 1 — Auth service container
+## Step 1: Put the Auth service in Docker
 
-Status: **Completed and locally verified**
+Status: **Completed and tested**
 
-Verification completed with image `internhub-auth:dev`: the container connected to Atlas using runtime-injected configuration, `/health` returned HTTP 200 on temporary host port 5101, and Docker reported the container as `healthy`. The temporary container was stopped and removed after verification.
+We started with the Auth service because students and organisations need it to sign in.
 
-The first containerized component is `backend/services/auth-service`. It is a good starting point because every protected workflow depends on authentication and it already exposes `/health`.
+We built a Docker image called `internhub-auth:dev`. We then started a container from the image and checked the following:
 
-### Dockerfile walkthrough
+- It connected to MongoDB Atlas.
+- Its `/health` endpoint returned HTTP 200.
+- Docker showed its status as `healthy`.
+- Its secrets came from the local `.env` file at run time. They were not copied into the image.
+- The temporary test container was removed after the test.
 
-| Instruction | Purpose |
+### What is the Dockerfile doing?
+
+The Dockerfile is at `backend/services/auth-service/Dockerfile`.
+
+| Line | Simple meaning |
 |---|---|
-| `FROM node:24-bookworm-slim` | Uses a small Debian-based Node 24 runtime compatible with the project's native bcrypt dependency. |
-| `ENV` | Defines non-secret production defaults. Secrets remain runtime configuration. |
-| `WORKDIR /app` | Gives the container a predictable application directory. |
-| `COPY package*.json` | Copies dependency manifests before source code so Docker can cache dependency installation. |
-| `npm ci --omit=dev` | Performs a reproducible production-only installation from `package-lock.json`. |
-| `COPY src` | Copies only runtime source files; tests, local dependencies, and environment files are excluded. |
-| `USER node` | Runs the application as an unprivileged user instead of root. |
-| `EXPOSE 5001` | Documents the container's listening port. It does not publish the port by itself. |
-| `HEALTHCHECK` | Calls the existing `/health` endpoint so Docker can report container health. |
-| `CMD` | Starts the Auth service when the container launches. |
+| `FROM node:24-bookworm-slim` | Start with a small system that already has Node.js 24. |
+| `ENV` | Set safe default values such as the service port. |
+| `WORKDIR /app` | Use `/app` as the service folder inside the container. |
+| `COPY package.json package-lock.json` | Copy the list of Node packages first. |
+| `npm ci --omit=dev` | Install only the packages needed to run the service. |
+| `COPY src` | Copy the Auth source code into the image. |
+| `USER node` | Run the service as a normal user instead of the root user. |
+| `EXPOSE 5001` | Show that the Auth service listens on port 5001. |
+| `HEALTHCHECK` | Ask `/health` whether the service is working. |
+| `CMD` | Start the Auth service. |
 
-The `.dockerignore` file prevents secrets, local dependencies, tests, Git metadata, and development-only files from entering the Docker build context.
+The `.dockerignore` file tells Docker which files not to copy. It leaves out `.env`, `node_modules`, tests, Git files, and other development files.
 
-### Build
+## Build the Auth image
 
-Run from the repository root after Docker Desktop reports that its engine is running:
+First, open Docker Desktop. Then run this command from the InternHub project folder:
 
 ```powershell
 docker build -t internhub-auth:dev backend/services/auth-service
 ```
 
-### Run safely
+- `docker build` creates an image.
+- `-t internhub-auth:dev` gives the image a name and tag.
+- The last part tells Docker where to find the Dockerfile.
 
-The container requires the same environment variable names as local development. Pass the ignored Auth `.env` file at runtime; never copy it into the image:
+## Run the Auth container
+
+Make sure the normal Auth service is not already using port 5001. Then run:
 
 ```powershell
 docker run --name internhub-auth-dev --rm `
@@ -46,24 +58,29 @@ docker run --name internhub-auth-dev --rm `
   internhub-auth:dev
 ```
 
-In another terminal:
+- `--name` gives the container a readable name.
+- `--rm` removes the container after it stops.
+- `--env-file` loads local configuration without adding it to the image.
+- `-p 5001:5001` connects computer port 5001 to container port 5001.
+
+In another PowerShell window, check it:
 
 ```powershell
 Invoke-WebRequest -UseBasicParsing http://localhost:5001/health
 docker inspect --format='{{.State.Health.Status}}' internhub-auth-dev
 ```
 
-When running inside Docker or Kubernetes, service URLs must use container or Kubernetes Service names rather than `localhost`. `localhost` inside a container refers to that same container.
+Important: `localhost` inside a container means that same container. When one container needs another service, it must use the other container's network name.
 
-## Planned cloud phases
+## Next steps
 
-1. Containerize and verify Auth.
-2. Containerize Student, Organisation, AI, and Web.
-3. Run the complete in-scope system with Docker Compose.
-4. Add Kubernetes Deployments and ClusterIP Services.
-5. Add Ingress, readiness/liveness probes, and resource controls.
-6. Add Metrics Server and one HPA.
-7. Run controlled k6 low/normal/peak experiments.
-8. Record self-healing, rolling-update, rollback, metrics, and cost evidence.
+1. Add Docker to the Student, Organisation, AI, and Web services.
+2. Use Docker Compose to start the whole system with one command.
+3. Add the system to local Kubernetes.
+4. Add Kubernetes networking and health checks.
+5. Set safe CPU and memory amounts.
+6. Add automatic scaling to one busy service.
+7. Test low, normal, and high traffic.
+8. Record screenshots, results, recovery tests, updates, rollbacks, and estimated costs.
 
-MongoDB remains in Atlas. Real secrets are never committed. Real email remains disabled during development and load tests.
+MongoDB will stay in Atlas. We will not commit real secrets or send real emails during tests.

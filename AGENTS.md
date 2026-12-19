@@ -15,10 +15,10 @@ InternHub is a university semester project and a learning-focused microservices 
 1. Inspect the current files and Git status before changing anything.
 2. Read the relevant files under `docs/` before architectural or database work.
 3. Make focused changes that follow existing conventions; do not rewrite the project from scratch.
-4. Explain important design decisions and the purpose of new files.
+4. Explain important design decisions and new files using clear student-level language. Define technical terms before using them.
 5. Run proportionate lint, build, and tests after changes. Report failures honestly.
 6. Update the relevant documentation when a phase, API, schema, or architectural decision changes.
-7. Commit and push each successfully tested development phase separately with a meaningful message.
+7. Commit and push each successfully tested development phase separately. Use short, plain commit messages that a student can understand.
 
 ## Safety and security
 
