@@ -593,7 +593,9 @@ export function ExploreInternships() {
 
           <p className="mb-4 text-xs text-[#778090]">
             Application deadline ·{" "}
-            {shortDate(selected.deadline)}
+            {selected.deadline
+              ? shortDate(selected.deadline)
+              : "Not specified"}
           </p>
 
           {applications.some(

@@ -12,6 +12,7 @@ import repo from "./repository.js";
 
 import {
   idSchema,
+  objectIdSchema,
   profileSchema,
   applicationSchema,
   ticketSchema,
@@ -85,7 +86,7 @@ router.get("/", async (req, res) => {
 
 const change = (operation) => async (req, res) => {
   const id =
-    req.params.id && idSchema.parse(req.params.id);
+    req.params.id && objectIdSchema.parse(req.params.id);
 
   await operation(req.student.id, id, req);
 

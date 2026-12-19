@@ -303,6 +303,8 @@ Required index: `unique(student_id, slot)`.
 
 Original CV data must remain separate from the normalized `resume` document.
 
+The collection and index have been initialized; it was empty at initialization.
+
 ### `support_tickets`
 
 Proposed shared support model:
@@ -319,6 +321,8 @@ updated_at: date
 ```
 
 Required index: `index(account_id, account_type, updated_at descending)`.
+
+The collection and index have been initialized; it was empty at initialization.
 
 ## Current local schema differences
 
@@ -353,6 +357,8 @@ job_id: ObjectId
 created_at: date
 unique(student_id, job_id)
 ```
+
+This collection and unique index have been initialized; it was empty at initialization.
 
 ### `student_roles`
 

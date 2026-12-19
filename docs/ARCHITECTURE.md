@@ -94,6 +94,8 @@ Responsibilities:
 - Manage student support tickets and notification state.
 - Request AI extraction/matching only with authenticated identity and recorded consent.
 
+The service now uses canonical shared collections and maps their snake_case fields into the existing camelCase portal DTOs. Saved internships, original documents, and support tickets use additive extension collections.
+
 Current implementation verifies each request through auth `/me`. This is secure and simple for the semester project, although a later shared verification package could reduce request latency.
 
 ## Organisation service — port 5003
@@ -177,7 +179,7 @@ The browser must not invoke privileged AI endpoints directly. Student and organi
 |---|---|---|
 | Identity storage | `student`, `company`, `management` | Implemented in central auth |
 | Token authority | Central auth locally; teammate management auth still pending removal | Central auth only |
-| Student data | Independent student collections | Shared canonical collections with DTO mapping |
+| Student data | Shared canonical collections with DTO mapping | Implemented |
 | Organisation backend | Missing | Dedicated service on 5003 |
 | Management backend | External, separate auth | Adapted service on 5004 |
 | AI integration | Local skill matcher; incomplete AI copy | Secured FastAPI service behind backend services |

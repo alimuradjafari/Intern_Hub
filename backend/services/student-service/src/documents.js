@@ -1,6 +1,7 @@
 import { fileTypeFromBuffer } from "file-type";
 
 import sharp from "sharp";
+import { ObjectId } from "mongodb";
 
 import { files } from "./db.js";
 
@@ -14,7 +15,9 @@ function slotFor(req) {
   }
 
   return {
-    owner: req.student.id,
+    student_id: ObjectId.createFromHexString(
+      req.student.id,
+    ),
     slot,
   };
 }
@@ -103,13 +106,16 @@ export async function upload(req, res) {
       $set: {
         ...target,
 
-        title,
-        mime,
+        original_filename: title,
+        mime_type: mime,
         data,
 
         size: data.length,
 
-        updatedAt: new Date(),
+        updated_at: new Date(),
+      },
+      $setOnInsert: {
+        created_at: new Date(),
       },
     },
     {
@@ -130,10 +136,10 @@ export async function download(req, res) {
   res.set("X-Content-Type-Options", "nosniff");
 
   if (file.slot !== "photo") {
-    res.attachment(file.title);
+    res.attachment(file.original_filename);
   }
 
-  res.type(file.mime);
+  res.type(file.mime_type);
 
   res.send(Buffer.from(file.data.buffer));
 }

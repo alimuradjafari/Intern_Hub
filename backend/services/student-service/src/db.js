@@ -1,67 +1,51 @@
 import "dotenv/config";
 import { MongoClient } from "mongodb";
 
-const databaseName = process.env.DB_NAME;
+const { MONGODB_URI, DB_NAME } = process.env;
 
-if (!process.env.MONGODB_URI) {
-  throw new Error("MONGODB_URI is missing.");
+if (!MONGODB_URI || !DB_NAME) {
+  throw new Error("MONGODB_URI and DB_NAME are required.");
 }
 
-if (!databaseName) {
-  throw new Error("DB_NAME is missing.");
-}
+export const client = new MongoClient(MONGODB_URI, {
+  serverSelectionTimeoutMS: 10000,
+});
 
-export const client = new MongoClient(
-  process.env.MONGODB_URI,
-  {
-    serverSelectionTimeoutMS: 10000,
-  },
+const db = client.db(DB_NAME);
+
+export const students = db.collection("student");
+export const resumes = db.collection("resume");
+export const companies = db.collection("company");
+export const internships = db.collection("internship");
+export const applications = db.collection("applications");
+export const notificationLogs = db.collection("notification_logs");
+export const platformSettings = db.collection("platform_settings");
+
+export const savedInternships = db.collection(
+  "saved_internships",
 );
-
-const db = client.db(databaseName);
-
-export const profiles = db.collection("student_profiles");
-
-export const roles = db.collection("student_roles");
-
-export const applications = db.collection(
-  "student_applications",
-);
-
-export const files = db.collection("student_files");
-
-export const tickets = db.collection("student_tickets");
+export const files = db.collection("student_documents");
+export const tickets = db.collection("support_tickets");
 
 export async function connectDB() {
   await client.connect();
 
   await Promise.all([
-    applications.createIndex(
-      { owner: 1, roleId: 1 },
+    savedInternships.createIndex(
+      { student_id: 1, job_id: 1 },
       { unique: true },
     ),
-
-    applications.createIndex({
-      owner: 1,
-      updatedAt: -1,
-    }),
-
     files.createIndex(
-      { owner: 1, slot: 1 },
+      { student_id: 1, slot: 1 },
       { unique: true },
     ),
-
     tickets.createIndex({
-      owner: 1,
-      updatedAt: -1,
-    }),
-
-    roles.createIndex({
-      published: 1,
-      deadline: 1,
+      account_id: 1,
+      account_type: 1,
+      updated_at: -1,
     }),
   ]);
 
-  console.log("Student MongoDB connected");
-  console.log("Student database indexes initialised");
+  console.log(`Student MongoDB connected: ${DB_NAME}`);
+  console.log("Student extension indexes initialised");
 }

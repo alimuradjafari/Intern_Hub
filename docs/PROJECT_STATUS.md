@@ -23,7 +23,7 @@ This document records the status of the local repository and distinguishes imple
 | Password recovery | Frontend pages only | No backend endpoints | Pending backend |
 | Email verification | Account field exists | No verification flow | Pending |
 | Organisation approval | Pending state and page exist | No complete approval-to-login integration | Partial |
-| Student portal | Dashboard, profile, internships, applications, files, workspace, support, notifications | Developer reported manual testing | Implemented and manually tested |
+| Student portal | Dashboard, profile, internships, applications, files, workspace, support, notifications on shared collections | Mapping tests, service health, protected-route check, lint, and build pass | Implemented and tested |
 | Student matching | Local skill-overlap ranking and optional external matcher call | Integrated fallback behavior exists | Implemented baseline |
 | Organisation portal | Figma-aligned React portal and views | Uses frontend-local/mock state | Frontend implemented; backend pending |
 | Administration portal | Figma-aligned React portal and views | Not connected to an API | Frontend implemented; integration pending |
@@ -66,6 +66,9 @@ This document records the status of the local repository and distinguishes imple
 - Application submission, snapshots, tracking, withdrawal, and CSV export.
 - Selected-placement workspace, tasks, submissions, feedback, and grades.
 - Support ticket creation/closure and notification-read state.
+- Canonical persistence through `student`, `resume`, `internship`, `company`, and `applications`.
+- Dedicated extension collections for saved internships, original documents, and support tickets.
+- Explicit transition from AI `MATCHED` recommendations to student `APPLIED` actions.
 
 ## Partially completed areas
 
@@ -101,8 +104,7 @@ This document records the status of the local repository and distinguishes imple
 ## Pending functionality
 
 - Read-only field and index compatibility inspection during each owning service refactor.
-- Direct repository refactoring to the shared schema after read-only inspection.
-- Unified authentication across `student`, `company`, and `management`.
+- AI, organisation, and management integration with the shared schema.
 - Organisation service on port 5003.
 - Management service integration on port 5004 using the local frontend.
 - Secure AI service integration on port 8000.

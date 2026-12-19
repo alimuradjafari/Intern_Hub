@@ -87,7 +87,7 @@ Exit condition: all three roles authenticate through one service and protected s
 
 ## Phase 4 — Shared-schema repository cutover
 
-Status: **Pending Phase 3**
+Status: **Completed for authentication and student repositories**
 
 Dependencies:
 
@@ -107,7 +107,7 @@ Exit condition: repositories use the canonical contract and existing shared reco
 
 ## Phase 5 — Student service shared-schema cutover
 
-Status: **Pending Phase 4**
+Status: **Completed locally**
 
 Tasks:
 

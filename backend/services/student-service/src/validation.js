@@ -42,6 +42,10 @@ export const profileSchema = z.strictObject({
   revision: z.number().int().nonnegative(),
 });
 
+export const objectIdSchema = z
+  .string()
+  .regex(/^[a-f0-9]{24}$/i);
+
 export const idSchema = z
   .string()
   .regex(/^[a-zA-Z0-9_-]{1,64}$/);
@@ -61,7 +65,7 @@ export const taskSchema = z.strictObject({
 });
 
 export const roleSchema = z.strictObject({
-  id: idSchema,
+  id: objectIdSchema,
 
   title: text(120),
 
