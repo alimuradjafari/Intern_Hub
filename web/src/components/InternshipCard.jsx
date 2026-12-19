@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { ArrowRight, Bookmark, Clock } from "lucide-react";
+import { useNavigate } from "react-router";
 
 export default function InternshipCard({
   role,
@@ -8,6 +9,7 @@ export default function InternshipCard({
   portal = false,
 }) {
   const detailsRef = useRef(null);
+  const navigate = useNavigate();
 
   const locationLabel =
     role.location === role.workType
@@ -121,12 +123,16 @@ export default function InternshipCard({
 
         <button
           type="button"
-          aria-haspopup="dialog"
-          aria-label={`View role: ${role.title} at ${role.company}`}
-          onClick={() => detailsRef.current.showModal()}
+          aria-haspopup={portal ? "dialog" : undefined}
+          aria-label={portal
+            ? `View role: ${role.title} at ${role.company}`
+            : `Sign in to apply for ${role.title} at ${role.company}`}
+          onClick={() => portal
+            ? detailsRef.current.showModal()
+            : navigate("/login?role=student")}
           className="ml-auto inline-flex cursor-pointer items-center gap-1 text-[9px] font-bold text-[#2448d8] hover:underline"
         >
-          View role
+          {portal ? "View role" : "Sign in to apply"}
 
           {portal ? (
             <ArrowRight size={15} strokeWidth={1.8} />
