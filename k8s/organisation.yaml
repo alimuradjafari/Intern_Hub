@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: organisation
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: organisation
+  template:
+    metadata:
+      labels:
+        app: organisation
+    spec:
+      containers:
+        - name: organisation
+          image: internhub-organisation:dev
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5003
+          envFrom:
+            - secretRef:
+                name: organisation-env
+          env:
+            - name: NODE_ENV
+              value: production
+            - name: PORT
+              value: "5003"
+            - name: WEB_ORIGIN
+              value: http://localhost:5173
+            - name: AUTH_URL
+              value: http://auth:5001/api/auth
+            - name: AI_AGENT_URL
+              value: http://ai:8000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: organisation
+spec:
+  type: ClusterIP
+  selector:
+    app: organisation
+  ports:
+    - port: 5003
+      targetPort: 5003

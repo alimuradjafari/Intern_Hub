@@ -135,10 +135,40 @@ docker compose down
 
 `down` removes the containers and Docker network. It does not delete MongoDB Atlas data or the built images.
 
+## Step 4: Prepare local Kubernetes
+
+Status: **Files added; Docker Desktop Kubernetes must be enabled before deployment**
+
+The `k8s` folder now has one Deployment and one ClusterIP Service for each InternHub service.
+
+- A **Deployment** tells Kubernetes to keep a container running.
+- A **ClusterIP Service** gives that container a stable private network name.
+- The `internhub` namespace keeps our project objects together.
+- `kustomization.yaml` lists all the files so we can apply them with one command.
+
+Real secrets are not stored in these YAML files. Before deployment, local Kubernetes Secrets will be created from the ignored service `.env` files.
+
+### Enable Kubernetes in Docker Desktop
+
+1. Open Docker Desktop.
+2. Open **Settings**.
+3. Select **Kubernetes**.
+4. Turn on **Enable Kubernetes**.
+5. Select **Apply & restart**.
+6. Wait until Docker Desktop says Kubernetes is running.
+
+Check it in PowerShell:
+
+```powershell
+kubectl get nodes
+```
+
+The expected result is one node with the status `Ready`.
+
 ## Next steps
 
-1. Add the system to local Kubernetes.
-2. Add Kubernetes networking and health checks.
+1. Enable Docker Desktop Kubernetes and deploy these basic files.
+2. Add browser networking and Kubernetes health checks.
 3. Set safe CPU and memory amounts.
 4. Add automatic scaling to one busy service.
 5. Test low, normal, and high traffic.
