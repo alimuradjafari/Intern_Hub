@@ -118,7 +118,7 @@ This document records the status of the local repository and distinguishes imple
 
 - Auth service Dockerfile and restricted build context are implemented.
 - The `internhub-auth:dev` image builds successfully, connects through runtime configuration, returns HTTP 200, and reaches Docker's `healthy` state.
-- Student, Organisation, AI, and Web containers remain pending.
+- Student, Organisation, AI, and Web images build successfully and pass their container health checks.
 - Docker Compose, Kubernetes, autoscaling, load testing, and cloud evidence remain pending subsequent focused phases.
 
 ## Known cleanup candidates

@@ -5,13 +5,14 @@ import app from "./app.js";
 import { connectDB, client } from "./db.js";
 
 const PORT = Number(process.env.PORT || 5002);
+const HOST = process.env.HOST || "127.0.0.1";
 
 try {
   await connectDB();
 
   const server = app.listen(
     PORT,
-    "127.0.0.1",
+    HOST,
     () => {
       console.log(
         `Student service running on http://localhost:${PORT}`,

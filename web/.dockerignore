@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+npm-debug.log*
+Dockerfile*
+.git/
+.gitignore
+README.md

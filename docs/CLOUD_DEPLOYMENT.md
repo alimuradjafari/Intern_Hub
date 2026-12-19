@@ -72,15 +72,43 @@ docker inspect --format='{{.State.Health.Status}}' internhub-auth-dev
 
 Important: `localhost` inside a container means that same container. When one container needs another service, it must use the other container's network name.
 
+## Step 2: Put the other services in Docker
+
+Status: **Completed and tested**
+
+We added Dockerfiles for these services:
+
+| Image | What it runs | Container port |
+|---|---|---:|
+| `internhub-student:dev` | Student API | 5002 |
+| `internhub-organisation:dev` | Organisation API | 5003 |
+| `internhub-ai:dev` | Python AI API | 8000 |
+| `internhub-web:dev` | Built React website served by NGINX | 8080 |
+
+Each image was built and started separately. Every `/health` endpoint returned HTTP 200, and Docker marked all four containers as `healthy`.
+
+### Why does the Web image have two parts?
+
+The first part uses Node.js to turn the React source code into small production files. The second part copies those files into NGINX, which is a lightweight web server. Node.js is not included in the final Web image.
+
+### Why did the Student service need a small code change?
+
+The Student service originally listened only on `127.0.0.1`. Inside Docker, that address accepts requests only from the same container. Docker could not send host requests to it.
+
+Local development still uses `127.0.0.1`. The Student Dockerfile sets `HOST=0.0.0.0`, which allows Docker to forward requests into the container.
+
+### What did we keep out of the images?
+
+Every service has a `.dockerignore` file. These files keep local `.env` files, installed packages, test caches, and Git files out of the images. Real configuration is given when a container starts.
+
 ## Next steps
 
-1. Add Docker to the Student, Organisation, AI, and Web services.
-2. Use Docker Compose to start the whole system with one command.
-3. Add the system to local Kubernetes.
-4. Add Kubernetes networking and health checks.
-5. Set safe CPU and memory amounts.
-6. Add automatic scaling to one busy service.
-7. Test low, normal, and high traffic.
-8. Record screenshots, results, recovery tests, updates, rollbacks, and estimated costs.
+1. Use Docker Compose to start the whole system with one command.
+2. Add the system to local Kubernetes.
+3. Add Kubernetes networking and health checks.
+4. Set safe CPU and memory amounts.
+5. Add automatic scaling to one busy service.
+6. Test low, normal, and high traffic.
+7. Record screenshots, results, recovery tests, updates, rollbacks, and estimated costs.
 
 MongoDB will stay in Atlas. We will not commit real secrets or send real emails during tests.

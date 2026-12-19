@@ -1,12 +1,8 @@
-const base = import.meta.env.VITE_AUTH_URL;
+const base =
+  import.meta.env.VITE_AUTH_URL ||
+  "http://localhost:5001/api/auth";
 
 export async function postAuth(path, body = {}) {
-  if (!base) {
-    throw new Error(
-      "Set VITE_AUTH_URL and restart Vite."
-    );
-  }
-
   if (!navigator.locks) {
     throw new Error(
       "Use a modern browser on localhost or HTTPS."
