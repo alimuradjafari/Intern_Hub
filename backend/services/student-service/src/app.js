@@ -26,6 +26,7 @@ import {
 } from "./documents.js";
 
 import { rank } from "./matches.js";
+import { matchStudentCv } from "./ai.js";
 
 const app = express();
 
@@ -215,6 +216,21 @@ router.put(
 router.get("/files/:slot", download);
 
 router.delete("/files/:slot", remove);
+
+// Consent-gated AI matching
+
+router.post(
+  "/ai/match-cv",
+  rateLimit({ limit: 5, windowMs: 60000 }),
+  async (req, res) => {
+    const result = await matchStudentCv(
+      req.student.id,
+      req.body?.consent,
+    );
+
+    res.json(result);
+  },
+);
 
 // Error handling
 

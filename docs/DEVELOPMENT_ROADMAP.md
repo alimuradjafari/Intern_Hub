@@ -156,7 +156,7 @@ Exit condition: administrators use the main login/session system and the local a
 
 ## Phase 8 — Secure AI agent integration
 
-Status: **Pending Phases 2, 5, and 6**
+Status: **Implemented; live synthetic-CV provider test pending**
 
 Dependencies:
 

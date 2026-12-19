@@ -132,7 +132,7 @@ Permanent deletion should be exceptional. Suspension, rejection, archival, or so
 
 ## AI agent service — port 8000
 
-The teammate FastAPI/LangGraph service is the implementation base.
+The teammate FastAPI/LangGraph service is integrated behind an internal service-key boundary.
 
 Responsibilities:
 
@@ -147,7 +147,7 @@ Responsibilities:
 - Write operational traces that do not expose private chain-of-thought.
 - Respect settings such as match threshold and email enablement.
 
-The browser must not invoke privileged AI endpoints directly. Student and organisation services provide trusted identity and authorization context.
+The browser must not invoke privileged AI endpoints directly. Student and organisation services provide trusted identity and authorization context. The student service exposes a consent-gated CV bridge that loads the authenticated student's stored original PDF. Company matching verifies internship ownership before processing.
 
 ## API communication rules
 
@@ -182,7 +182,7 @@ The browser must not invoke privileged AI endpoints directly. Student and organi
 | Student data | Shared canonical collections with DTO mapping | Implemented |
 | Organisation backend | Missing | Dedicated service on 5003 |
 | Management backend | External, separate auth | Adapted service on 5004 |
-| AI integration | Local skill matcher; incomplete AI copy | Secured FastAPI service behind backend services |
+| AI integration | Secured FastAPI service and student bridge | Live provider validation pending configured key |
 | API gateway | Empty directory | Optional future component |
 
 ## Cross-cutting principles

@@ -28,7 +28,7 @@ This document records the status of the local repository and distinguishes imple
 | Organisation portal | Figma-aligned React portal and views | Uses frontend-local/mock state | Frontend implemented; backend pending |
 | Administration portal | Figma-aligned React portal and views | Not connected to an API | Frontend implemented; integration pending |
 | Management backend | Exists in teammate repository | Read-only code audit completed | Available for adaptation |
-| AI agent | Full service exists in teammate repository; three core files copied locally | Local service is not runnable | Integration pending |
+| AI agent | Secured FastAPI service, student CV bridge, consent flow, and both matching directions | Python tests, health, authorization, student tests, lint, and build pass | Integrated; live Groq CV test pending configured key |
 | Shared database migration | Contract agreed in principle | Shared data not inspected during audit | Pending approval |
 | Automated tests | No cohesive suite | Student/management test scripts are absent or placeholders | Pending |
 
@@ -90,9 +90,10 @@ This document records the status of the local repository and distinguishes imple
 
 ### AI agent
 
-- The teammate service supports CV extraction, schema validation, matching, DSL rules, skill gaps, application recommendations, traces, and email.
-- The local copy lacks the FastAPI entry point and dependency manifest.
-- Authentication, consent, settings integration, email suppression, upload limits, and safe identity handling are not implemented.
+- The teammate service now runs locally with a pinned dependency manifest and internal-only FastAPI endpoints.
+- It rejects untrusted service calls, requires explicit student consent, validates identity ownership, limits PDF size, and never creates accounts.
+- It reads matching and notification settings from `platform_settings`, preserves `MATCHED` semantics, and suppresses email unless explicitly enabled in configuration and platform settings.
+- A live Groq extraction test remains pending local configuration of a valid provider key and a synthetic CV.
 
 ## Updated implementation direction
 

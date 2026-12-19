@@ -167,11 +167,11 @@ export default function DashboardLayout({ items }) {
     setError("");
 
     try {
-      await call(path, method, body);
+      const result = await call(path, method, body);
 
       await load();
 
-      return true;
+      return result ?? true;
     } catch (error) {
       setError(describeError(error));
 

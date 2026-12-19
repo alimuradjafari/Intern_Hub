@@ -1055,11 +1055,36 @@ export function MyProfile() {
     });
   }
 
-  function uploadFile(event, slot) {
+  async function uploadFile(event, slot) {
     const file = event.target.files[0];
 
     if (file) {
-      change(`/files/${slot}`, "PUT", file);
+      const uploaded = await change(
+        `/files/${slot}`,
+        "PUT",
+        file,
+      );
+
+      if (
+        uploaded &&
+        slot === "cv" &&
+        file.type === "application/pdf" &&
+        window.confirm(
+          "Allow InternHub to send this CV to the configured AI provider for profile extraction and internship matching?",
+        )
+      ) {
+        const matched = await change(
+          "/ai/match-cv",
+          "POST",
+          { consent: true },
+        );
+
+        if (matched) {
+          window.alert(
+            "AI profile extraction and matching completed.",
+          );
+        }
+      }
     }
 
     event.target.value = "";

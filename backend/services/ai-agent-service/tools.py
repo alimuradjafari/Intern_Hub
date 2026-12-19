@@ -1,0 +1,62 @@
+import hashlib, math, os, re, smtplib
+from email.message import EmailMessage
+from io import BytesIO
+from pathlib import Path
+from typing import List
+from dotenv import load_dotenv
+from openai import OpenAI
+from pypdf import PdfReader
+from pymongo import MongoClient
+
+load_dotenv(dotenv_path=Path(__file__).resolve().parent / ".env")
+
+MONGODB_URI = os.environ.get("MONGODB_URI")
+DB_NAME = os.environ.get("DB_NAME")
+GROQ_API_KEY = os.environ.get("GROQ_API_KEY")
+
+if not MONGODB_URI or not DB_NAME:
+    raise RuntimeError("MONGODB_URI and DB_NAME are required.")
+
+if not GROQ_API_KEY:
+    raise RuntimeError("GROQ_API_KEY is required.")
+
+groq_client = OpenAI(
+    api_key=GROQ_API_KEY,
+    base_url="https://api.groq.com/openai/v1",
+)
+db = MongoClient(MONGODB_URI)[DB_NAME]
+SENDER_EMAIL = os.environ.get("SENDER_EMAIL")
+GMAIL_APP_PASSWORD = os.environ.get("GMAIL_APP_PASSWORD")
+EMAIL_DELIVERY_ENABLED = (
+    os.environ.get("EMAIL_DELIVERY_ENABLED", "false").lower() == "true"
+)
+
+
+def extract_text_from_pdf_bytes(pdf_bytes: bytes) -> str:
+    reader = PdfReader(BytesIO(pdf_bytes))
+    return "\n".join(p.extract_text() or "" for p in reader.pages).strip()
+
+
+def compute_embedding(text: str, dims: int = 768) -> List[float]:
+    vec = [0.0] * dims
+    for tok in re.findall(r"[a-z0-9+#.]+", text.lower()):
+        vec[int(hashlib.sha256(tok.encode()).hexdigest(), 16) % dims] += 1.0
+    norm = math.sqrt(sum(v * v for v in vec)) or 1.0
+    return [v / norm for v in vec]
+
+
+def send_autonomous_email(to_email: str, subject: str, body: str) -> bool:
+    if not (
+        EMAIL_DELIVERY_ENABLED
+        and SENDER_EMAIL
+        and GMAIL_APP_PASSWORD
+        and to_email
+    ):
+        return False
+    msg = EmailMessage()
+    msg["Subject"], msg["From"], msg["To"] = subject, SENDER_EMAIL, to_email
+    msg.set_content(body)
+    with smtplib.SMTP_SSL("smtp.gmail.com", 465) as smtp:
+        smtp.login(SENDER_EMAIL, GMAIL_APP_PASSWORD)
+        smtp.send_message(msg)
+    return True
