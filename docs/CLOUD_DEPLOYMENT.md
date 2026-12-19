@@ -101,14 +101,47 @@ Local development still uses `127.0.0.1`. The Student Dockerfile sets `HOST=0.0.
 
 Every service has a `.dockerignore` file. These files keep local `.env` files, installed packages, test caches, and Git files out of the images. Real configuration is given when a container starts.
 
+## Step 3: Start the full system with Docker Compose
+
+Status: **Completed and tested**
+
+Compose started all five services in the correct order. Web, Auth, Student, Organisation, AI, and the public internships endpoint returned HTTP 200. Student also reached Auth and AI by their private Docker names. Docker reported all five containers as `healthy`.
+
+Docker Compose reads `compose.yaml` and starts all five containers together. Instead of opening five terminals, run this from the project folder:
+
+```powershell
+docker compose up --build -d
+```
+
+- `up` starts the services.
+- `--build` rebuilds an image when its files changed.
+- `-d` runs the containers in the background.
+
+Check them with:
+
+```powershell
+docker compose ps
+```
+
+Open the website at `http://localhost:5173`.
+
+Inside Docker, services use simple network names. For example, Student calls Auth at `http://auth:5001/api/auth`. The browser still uses `http://localhost` because the browser runs on your computer, not inside Docker.
+
+Stop the system with:
+
+```powershell
+docker compose down
+```
+
+`down` removes the containers and Docker network. It does not delete MongoDB Atlas data or the built images.
+
 ## Next steps
 
-1. Use Docker Compose to start the whole system with one command.
-2. Add the system to local Kubernetes.
-3. Add Kubernetes networking and health checks.
-4. Set safe CPU and memory amounts.
-5. Add automatic scaling to one busy service.
-6. Test low, normal, and high traffic.
-7. Record screenshots, results, recovery tests, updates, rollbacks, and estimated costs.
+1. Add the system to local Kubernetes.
+2. Add Kubernetes networking and health checks.
+3. Set safe CPU and memory amounts.
+4. Add automatic scaling to one busy service.
+5. Test low, normal, and high traffic.
+6. Record screenshots, results, recovery tests, updates, rollbacks, and estimated costs.
 
 MongoDB will stay in Atlas. We will not commit real secrets or send real emails during tests.

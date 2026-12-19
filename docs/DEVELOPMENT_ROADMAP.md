@@ -235,7 +235,7 @@ Complete the Student and Organisation cloud-deployment track documented in `CLOU
 
 ## Phase 11 — Student and Organisation cloud deployment
 
-Status: **In progress — all five images build and pass health checks; Docker Compose is next**
+Status: **In progress — Docker Compose runs all five healthy containers; local Kubernetes is next**
 
 Scope:
 

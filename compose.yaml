@@ -1,0 +1,86 @@
+name: internhub
+
+services:
+  auth:
+    image: internhub-auth:dev
+    build:
+      context: ./backend/services/auth-service
+    env_file:
+      - ./backend/services/auth-service/.env
+    environment:
+      NODE_ENV: production
+      PORT: 5001
+      WEB_ORIGIN: http://localhost:5173
+    ports:
+      - "5001:5001"
+    restart: unless-stopped
+
+  ai:
+    image: internhub-ai:dev
+    build:
+      context: ./backend/services/ai-agent-service
+    env_file:
+      - ./backend/services/ai-agent-service/.env
+    environment:
+      EMAIL_DELIVERY_ENABLED: "false"
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  student:
+    image: internhub-student:dev
+    build:
+      context: ./backend/services/student-service
+    env_file:
+      - ./backend/services/student-service/.env
+    environment:
+      NODE_ENV: production
+      PORT: 5002
+      HOST: 0.0.0.0
+      WEB_ORIGIN: http://localhost:5173
+      AUTH_URL: http://auth:5001/api/auth
+      AI_AGENT_URL: http://ai:8000
+    ports:
+      - "5002:5002"
+    depends_on:
+      auth:
+        condition: service_healthy
+      ai:
+        condition: service_healthy
+    restart: unless-stopped
+
+  organisation:
+    image: internhub-organisation:dev
+    build:
+      context: ./backend/services/organisation-service
+    env_file:
+      - ./backend/services/organisation-service/.env
+    environment:
+      NODE_ENV: production
+      PORT: 5003
+      WEB_ORIGIN: http://localhost:5173
+      AUTH_URL: http://auth:5001/api/auth
+      AI_AGENT_URL: http://ai:8000
+    ports:
+      - "5003:5003"
+    depends_on:
+      auth:
+        condition: service_healthy
+      ai:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    image: internhub-web:dev
+    build:
+      context: ./web
+    ports:
+      - "5173:8080"
+    depends_on:
+      auth:
+        condition: service_healthy
+      student:
+        condition: service_healthy
+      organisation:
+        condition: service_healthy
+    restart: unless-stopped
