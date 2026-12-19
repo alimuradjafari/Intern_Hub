@@ -1,0 +1,18 @@
+import express from "express";
+import cors from "cors";
+import { rateLimit } from "express-rate-limit";
+import { ZodError } from "zod";
+import repo from "./repository.js";
+import { managementOnly } from "./security.js";
+import { decisionSchema, settingsSchema } from "./validation.js";
+const app = express(); app.disable("x-powered-by"); app.use(cors({ origin: process.env.WEB_ORIGIN || "http://localhost:5173" }));
+app.get("/health", (_req, res) => res.json({ service: "management-service", ok: true }));
+const router = express.Router(); app.use("/api/management", router);
+router.use(rateLimit({ windowMs: 60000, limit: 180 }), managementOnly, express.json({ limit: "200kb" }));
+router.get("/", async (_req, res) => res.json(await repo.overview()));
+router.patch("/approvals/:id", async (req, res) => { await repo.updateApproval(req.params.id, decisionSchema.parse(req.body)); res.json(await repo.overview()); });
+router.patch("/accounts/:role/:id", async (req, res) => { await repo.updateAccount(req.params.id, req.params.role, decisionSchema.parse(req.body)); res.json(await repo.overview()); });
+router.patch("/reports/:id", async (req, res) => { await repo.updateReport(req.params.id, decisionSchema.parse(req.body)); res.json(await repo.overview()); });
+router.put("/settings", async (req, res) => { await repo.saveSettings(settingsSchema.parse(req.body)); res.json(await repo.overview()); });
+app.use((error, _req, res, _next) => { if (error instanceof ZodError) return res.status(400).json({ message: error.issues[0]?.message || "Invalid request." }); console.error("Management service error:", error.name, error.code); res.status(error.httpStatus || 500).json({ message: error.httpStatus ? error.message : "Internal server error." }); });
+export default app;

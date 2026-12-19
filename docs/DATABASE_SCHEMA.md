@@ -324,6 +324,26 @@ Required index: `index(account_id, account_type, updated_at descending)`.
 
 The collection and index have been initialized; it was empty at initialization.
 
+### `moderation_reports`
+
+Additive administration extension; MongoDB creates it only when the first real report is written:
+
+```text
+_id: ObjectId
+priority: HIGH | MEDIUM | LOW
+title: string
+subject: string
+status: OPEN | UPHELD | DISMISSED
+appeal: boolean
+notes: string
+created_at: date
+updated_at: date
+```
+
+Recommended index: `index(status, priority, created_at descending)`. The management service can read an absent collection safely and does not seed demo reports.
+
+Account moderation uses additive `account_status`, `status_notes`, and `updated_at` fields on `student`, `company`, and `management`. Company approval additionally uses `approval_status` and `approval_notes`; the canonical `company.verified` boolean remains the login authority.
+
 ## Current local schema differences
 
 ### `accounts`

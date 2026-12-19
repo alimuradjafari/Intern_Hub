@@ -140,7 +140,7 @@ Exit condition: organisation workflows persist to canonical collections and inte
 
 ## Phase 7 — Management service integration
 
-Status: **In progress; depends on completed auth and canonical repositories**
+Status: **Completed locally; secure administrator invitation remains in Phase 9**
 
 Tasks:
 
@@ -231,5 +231,5 @@ Phases 5-9 -> Phase 10: Release readiness
 
 ## Current next activity
 
-Adapt the management backend to central authentication on port 5004 and connect it to the existing Figma-based administration portal without introducing a second token authority.
+Run the full-system regression phase across all services, remove only confirmed dead/demo code, and close authentication recovery and administrator-invitation gaps before release readiness.
 
