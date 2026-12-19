@@ -23,6 +23,16 @@ function canonicalMode(value) {
   return value === "On-site" ? "Onsite" : value;
 }
 
+function durationWeeks(value) {
+  const match = /^\s*(\d+)\s*(week|weeks|month|months|year|years)\s*$/i.exec(value ?? "");
+  if (!match) return Number(value) || 0;
+  const amount = Number(match[1]);
+  const unit = match[2].toLowerCase();
+  if (unit.startsWith("month")) return amount * 4;
+  if (unit.startsWith("year")) return amount * 52;
+  return amount;
+}
+
 function jobDocument(item, companyId) {
   const published = item.status === "Published";
 
@@ -53,6 +63,47 @@ function jobDocument(item, companyId) {
 }
 
 class OrganisationRepository {
+  async publicInternships() {
+    const approvedCompanies = await companies
+      .find(
+        { verified: true, status: { $ne: "SUSPENDED" } },
+        { projection: { company_name: 1, location: 1 } },
+      )
+      .toArray();
+
+    if (!approvedCompanies.length) return [];
+
+    const companyMap = new Map(
+      approvedCompanies.map((company) => [company._id.toString(), company]),
+    );
+    const jobs = await internships
+      .find({
+        company_id: { $in: approvedCompanies.map(({ _id }) => _id) },
+        status: "OPEN",
+        publication_status: { $ne: "DRAFT" },
+      })
+      .sort({ updated_at: -1 })
+      .toArray();
+
+    return jobs.map((job) => {
+      const company = companyMap.get(job.company_id?.toString());
+      const weeks = durationWeeks(job.duration);
+
+      return {
+        id: job._id.toString(),
+        title: job.title,
+        company: company?.company_name ?? "Organisation",
+        location: job.location ?? company?.location ?? "Not specified",
+        workType: /^onsite$/i.test(job.internship_mode ?? "") ? "On-site" : job.internship_mode ?? "Not specified",
+        skills: job.required_skills ?? [],
+        weeks,
+        closingDate: job.deadline ? new Date(job.deadline).toISOString() : null,
+        logoColor: job.logo_color ?? "#2448d8",
+        description: job.description ?? "",
+      };
+    });
+  }
+
   async company(id) {
     const company = await companies.findOne({ _id: objectId(id) });
     if (!company) fail(404, "Organisation account not found.");

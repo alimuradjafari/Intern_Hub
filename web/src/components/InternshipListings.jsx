@@ -1,10 +1,9 @@
 import { useState } from "react";
-import { internships } from "../data/internships";
 import InternshipCard from "./InternshipCard";
 import { useSearchParams } from "react-router";
 import StudentSearch from "./student/StudentSearch";
 
-export default function InternshipListings({ portal = false }) {
+export default function InternshipListings({ portal = false, internships = [], error = "" }) {
   const [params, setParams] = useSearchParams();
 
   const [localQuery, setLocalQuery] = useState("");
@@ -40,7 +39,7 @@ export default function InternshipListings({ portal = false }) {
       label: "Duration",
       value: duration,
       setValue: setDuration,
-      options: [...new Set(internships.map((role) => role.weeks))]
+      options: [...new Set(internships.map((role) => role.weeks).filter(Boolean))]
         .sort((a, b) => a - b)
         .map((weeks) => `${weeks} weeks`),
     },
@@ -155,7 +154,7 @@ export default function InternshipListings({ portal = false }) {
               onChange={(event) => setLocation(event.target.value)}
             >
               <option value="">All locations</option>
-              {["Lahore", "Islamabad", "Karachi", "Remote"].map((city) => (
+              {filters[0].options.map((city) => (
                 <option key={city} value={city}>
                   {city}
                 </option>
@@ -169,7 +168,7 @@ export default function InternshipListings({ portal = false }) {
               onChange={(event) => setWorkType(event.target.value)}
             >
               <option value="">All work types</option>
-              {["Remote", "Hybrid", "On-site"].map((type) => (
+              {filters[1].options.map((type) => (
                 <option key={type} value={type}>
                   {type}
                 </option>
@@ -201,8 +200,8 @@ export default function InternshipListings({ portal = false }) {
           })}
         </div>
       ) : (
-        <p className="py-8 text-center text-sm text-[#687085]">
-          No internships match your filters. Try another skill or location.
+        <p className="py-8 text-center text-sm text-[#687085]" role={error ? "alert" : undefined}>
+          {error || "No published internships are available right now."}
         </p>
       )}
     </section>

@@ -33,9 +33,11 @@ export default function InternshipCard({
           {role.company[0]}
         </span>
 
-        <span className="rounded-full bg-[#e9f7f1] px-1.75 py-1 text-[8px] font-bold text-[#188263]">
-          {role.match}% match
-        </span>
+        {portal && (
+          <span className="rounded-full bg-[#e9f7f1] px-1.75 py-1 text-[8px] font-bold text-[#188263]">
+            {role.match}% match
+          </span>
+        )}
 
         {/* Bookmark */}
         <button
@@ -88,7 +90,7 @@ export default function InternshipCard({
           " · "
         )}
 
-        {role.weeks} weeks
+        {role.weeks ? `${role.weeks} weeks` : "Duration not specified"}
       </p>
 
       {/* Skills */}
@@ -111,7 +113,11 @@ export default function InternshipCard({
       >
         <Clock size={15} strokeWidth={1.8} />
 
-        <span>Closes {role.closingDate}</span>
+        <span>
+          {role.closingDate
+            ? `Closes ${new Date(role.closingDate).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`
+            : "Deadline not specified"}
+        </span>
 
         <button
           type="button"
@@ -149,7 +155,7 @@ export default function InternshipCard({
           <dd>{locationLabel}</dd>
 
           <dt className="text-[#687085]">Duration</dt>
-          <dd>{role.weeks} weeks</dd>
+          <dd>{role.weeks ? `${role.weeks} weeks` : "Not specified"}</dd>
 
           <dt className="text-[#687085]">Skills</dt>
           <dd>{role.skills.join(", ")}</dd>

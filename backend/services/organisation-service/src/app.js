@@ -20,6 +20,15 @@ app.get("/health", (_req, res) => {
   res.json({ service: "organisation-service", ok: true });
 });
 
+app.get(
+  "/api/public/internships",
+  rateLimit({ windowMs: 60000, limit: 120 }),
+  async (_req, res) => {
+    res.set("Cache-Control", "public, max-age=30");
+    res.json(await repo.publicInternships());
+  },
+);
+
 const router = express.Router();
 app.use("/api/organisation", router);
 

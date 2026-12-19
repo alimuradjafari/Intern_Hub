@@ -26,7 +26,7 @@ const heroHighlights = [
   },
 ];
 
-export default function Hero() {
+export default function Hero({ internships = [] }) {
   return (
     <section
       aria-labelledby="hero-title"
@@ -109,12 +109,14 @@ export default function Hero() {
               >
                 {icon}
               </svg>
-              {label}
+              {label === "300+ opportunities"
+                ? `${internships.length} live opportunities`
+                : label}
             </li>
           ))}
         </ul>
       </div>
-      <FeaturedOpportunity />
+      <FeaturedOpportunity role={internships[0]} count={internships.length} />
     </section>
   );
 }

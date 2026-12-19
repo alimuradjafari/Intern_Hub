@@ -1,4 +1,4 @@
-export default function FeaturedOpportunity() {
+export default function FeaturedOpportunity({ role, count = 0 }) {
   return (
     <div className="relative isolate mx-auto grid min-h-105 w-full max-w-90 place-items-center py-20 text-[#172033]">
       {/* Soft blue glow behind the card */}
@@ -13,7 +13,7 @@ export default function FeaturedOpportunity() {
           aria-hidden="true"
           className="grid size-9 place-items-center rounded-[9px] bg-[#2448d8] font-heading font-extrabold text-white min-[400px]:size-12.75"
         >
-          N
+          {role?.company?.[0] ?? "IH"}
         </span>
 
         <div>
@@ -22,15 +22,17 @@ export default function FeaturedOpportunity() {
           </span>
 
           <h2 className="mt-1.75 mb-1 font-heading text-[17px] leading-[1.35] font-bold">
-            Frontend Developer Intern
+            {role?.title ?? "New opportunities coming soon"}
           </h2>
 
           <p className="mb-3.25 text-[10px] leading-3.75 text-[#7b8392]">
-            Nexora Labs · Lahore · Hybrid
+            {role
+              ? `${role.company} · ${role.location} · ${role.workType}`
+              : "Approved organisations publish opportunities here"}
           </p>
 
           <ul className="flex flex-wrap gap-1.25">
-            {["React", "TypeScript", "Figma"].map((skill) => (
+            {(role?.skills ?? []).slice(0, 3).map((skill) => (
               <li
                 key={skill}
                 className="rounded-[5px] bg-[#f1f3f7] px-1.75 py-1 text-[8px] leading-3 text-[#667083]"
@@ -41,15 +43,17 @@ export default function FeaturedOpportunity() {
           </ul>
         </div>
 
-        <span className="rounded-full bg-[#e7f7ef] px-2.25 py-1.5 text-[9px] font-bold whitespace-nowrap text-[#16805e]">
-          94% match
-        </span>
+        {role && (
+          <span className="rounded-full bg-[#e7f7ef] px-2.25 py-1.5 text-[9px] font-bold whitespace-nowrap text-[#16805e]">
+            Open
+          </span>
+        )}
       </article>
 
       {/* Upper-right statistic */}
       <div className="absolute top-8.75 right-0 grid rounded-xl border border-[#e4e7ed] bg-white px-5 py-3.75 shadow-[0_18px_45px_rgba(38,55,107,0.125)]">
         <strong className="font-heading text-[22px] leading-7.5 font-extrabold text-[#2448d8]">
-          326
+          {count}
         </strong>
         <span className="text-[9px] text-[#858d9c]">live internships</span>
       </div>
