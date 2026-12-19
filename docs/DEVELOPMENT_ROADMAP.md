@@ -198,7 +198,7 @@ Exit condition: existing recovery and approval frontend pages use completed back
 
 ## Phase 10 — Cleanup, quality, and release readiness
 
-Status: **Pending integrated system**
+Status: **In progress — cross-service unit tests and production build pass**
 
 Tasks:
 

@@ -30,7 +30,7 @@ This document records the status of the local repository and distinguishes imple
 | Management backend | Safe local adaptation on port 5004 using central auth | Focused mapper tests and live read-only startup pass | Implemented baseline |
 | AI agent | Secured FastAPI service, student CV bridge, consent flow, and both matching directions | Python tests, health, authorization, student tests, lint, and build pass | Integrated; live Groq CV test pending configured key |
 | Shared database architecture | Canonical repositories and approved extensions implemented | Read-only schema inspection and service startup checks pass | Implemented |
-| Automated tests | No cohesive suite | Student/management test scripts are absent or placeholders | Pending |
+| Automated tests | Focused suites exist for every backend service; web lint/build checks exist | All service suites and the production web build pass together | Baseline implemented; E2E/CI pending |
 
 ## Implemented local functionality
 
@@ -124,9 +124,9 @@ This document records the status of the local repository and distinguishes imple
 
 ## Test limitations
 
-- Auth has ad hoc scripts rather than a repeatable unit/integration suite.
 - Student, organisation, and management services have focused contract/mapper tests but not complete endpoint integration coverage.
 - The web project has lint/build commands but no component or end-to-end tests.
-- Teammate management and AI repositories do not provide adequate automated coverage.
-- Database-connected scripts were not run during the audit because shared database access was explicitly prohibited.
+- The AI service has deterministic schema/security tests; live Groq extraction still requires a configured provider key and synthetic CV.
+- All Node and Python unit suites pass together. Web lint exits successfully with known non-blocking warnings in legacy student/dashboard components.
+- Auth, student, organisation, management, and AI service startup/health guards have been checked during their owning phases; authenticated browser E2E testing remains pending test accounts.
 

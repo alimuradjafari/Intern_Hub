@@ -342,7 +342,7 @@ updated_at: date
 
 Recommended index: `index(status, priority, created_at descending)`. The management service can read an absent collection safely and does not seed demo reports.
 
-Account moderation uses additive `account_status`, `status_notes`, and `updated_at` fields on `student`, `company`, and `management`. Company approval additionally uses `approval_status` and `approval_notes`; the canonical `company.verified` boolean remains the login authority.
+Account moderation uses the canonical uppercase `status` field plus additive `status_notes` and `updated_at` fields on `student`, `company`, and `management`. Company approval additionally uses `approval_status` and `approval_notes`; the canonical `company.verified` boolean remains the login authority.
 
 ## Current local schema differences
 
