@@ -160,7 +160,7 @@ export function Modal({ model, close }) {
     return () => dialog.close();
   }, []);
 
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault();
 
     if (!model.save) {
@@ -184,7 +184,7 @@ export function Modal({ model, close }) {
       }
     }
 
-    const problem = model.save(data);
+    const problem = await model.save(data);
 
     if (problem) {
       setError(problem);

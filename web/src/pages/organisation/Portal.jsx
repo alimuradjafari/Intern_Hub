@@ -1,4 +1,8 @@
-import { useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useState,
+} from "react";
 
 import {
   Link,
@@ -28,11 +32,9 @@ import DashboardHeader from "../../components/dashboard/DashboardHeader";
 import DashboardSidebar from "../../components/dashboard/DashboardSidebar";
 import Footer from "../../components/Footer";
 
-import {
-  initial,
-  colors,
-  initials,
-} from "../../data/organisation";
+import { colors, initials } from "../../data/organisation";
+import { useAuth } from "../../auth/AuthProvider";
+import { organisationRequest } from "../../organisation/client";
 
 import {
   Heading,
@@ -108,8 +110,55 @@ const date = (value) =>
 // ==================================================
 
 export function OrganisationLayout() {
-  const [data, setData] = useState(initial);
+  const { session, renew } = useAuth();
+  const [data, setData] = useState(null);
   const [modal, setModal] = useState(null);
+  const [error, setError] = useState("");
+
+  const call = useCallback(
+    async (...args) => {
+      try {
+        return await organisationRequest(
+          session.accessToken,
+          ...args,
+        );
+      } catch (requestError) {
+        if (requestError.status !== 401) throw requestError;
+
+        const fresh = await renew();
+        if (!fresh) throw requestError;
+        return organisationRequest(fresh.accessToken, ...args);
+      }
+    },
+    [session, renew],
+  );
+
+  useEffect(() => {
+    let activeRequest = true;
+
+    call().then(
+      (result) => {
+        if (activeRequest) setData(result);
+      },
+      (requestError) => {
+        if (activeRequest) setError(requestError.message);
+      },
+    );
+
+    return () => {
+      activeRequest = false;
+    };
+  }, [call]);
+
+  if (!data) {
+    return (
+      <div className="grid min-h-dvh place-items-center bg-[#f7f8fb] p-8 text-center text-[#172033]">
+        <p role={error ? "alert" : "status"}>
+          {error || "Loading organisation portal..."}
+        </p>
+      </div>
+    );
+  }
 
   const { company, jobs, people, activity } = data;
 
@@ -132,15 +181,24 @@ export function OrganisationLayout() {
     );
   }
 
-  function change(patch, text, detail) {
-    setData((old) => ({
-      ...old,
-      ...patch,
-      activity: [
-        [text, detail],
-        ...old.activity,
-      ],
-    }));
+  async function change(patch, text, detail) {
+    try {
+      const result = await call(
+        "/state",
+        "PATCH",
+        patch,
+      );
+
+      setData({
+        ...result,
+        activity: [[text, detail], ...result.activity],
+      });
+      setError("");
+      return null;
+    } catch (requestError) {
+      setError(requestError.message);
+      return requestError.message;
+    }
   }
 
   // CREATE OR EDIT AN INTERNSHIP
@@ -222,7 +280,7 @@ export function OrganisationLayout() {
         />
       </>,
 
-      (values) => {
+      async (values) => {
         if (
           values.status === "Published" &&
           !values.deadline
@@ -235,7 +293,7 @@ export function OrganisationLayout() {
           id: job.id ?? jobs.length,
         };
 
-        change(
+        return change(
           {
             jobs:
               job.id == null
@@ -265,6 +323,11 @@ export function OrganisationLayout() {
         />
 
         <main className="mx-auto max-w-400 px-5 pt-6 sm:px-7 lg:px-9.5 lg:pt-8.5">
+          {error && (
+            <p role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+              {error}
+            </p>
+          )}
           <Outlet
             context={{
               ...data,

@@ -100,9 +100,9 @@ Current implementation verifies each request through auth `/me`. This is secure 
 
 ## Organisation service — port 5003
 
-This service is pending.
+The service is implemented as an Express API backed by the shared canonical collections. It delegates identity and session verification to auth `/me` and rejects non-company or unverified identities.
 
-Planned responsibilities:
+Responsibilities:
 
 - Authorize verified company accounts.
 - Manage company profile data.
@@ -113,6 +113,8 @@ Planned responsibilities:
 - Record feedback and grades.
 - Manage organisation support tickets.
 - Trigger job-to-student AI matching through an internal authenticated call.
+
+The existing portal consumes an overview DTO shaped for its current React state. Mutations accept one validated top-level state slice at a time, verify company ownership, and map camelCase view models to canonical snake_case documents. This compatibility boundary avoids a frontend redesign while the persistence model changes.
 
 ## Management service — port 5004
 
@@ -180,7 +182,7 @@ The browser must not invoke privileged AI endpoints directly. Student and organi
 | Identity storage | `student`, `company`, `management` | Implemented in central auth |
 | Token authority | Central auth locally; teammate management auth still pending removal | Central auth only |
 | Student data | Shared canonical collections with DTO mapping | Implemented |
-| Organisation backend | Missing | Dedicated service on 5003 |
+| Organisation backend | Dedicated service and connected portal on port 5003 | Implemented; broader endpoint integration tests remain |
 | Management backend | External, separate auth | Adapted service on 5004 |
 | AI integration | Secured FastAPI service and student bridge | Live provider validation pending configured key |
 | API gateway | Empty directory | Optional future component |

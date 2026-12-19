@@ -123,7 +123,7 @@ Exit condition: current student workflows pass against the shared schema without
 
 ## Phase 6 — Organisation service
 
-Status: **Pending Phases 3 and 5**
+Status: **Completed locally**
 
 Tasks:
 
@@ -140,7 +140,7 @@ Exit condition: organisation workflows persist to canonical collections and inte
 
 ## Phase 7 — Management service integration
 
-Status: **Pending Phases 3 and 5**
+Status: **In progress; depends on completed auth and canonical repositories**
 
 Tasks:
 
@@ -229,7 +229,7 @@ Phase 3 -> Phase 9: Recovery/verification
 Phases 5-9 -> Phase 10: Release readiness
 ```
 
-## Current next decision
+## Current next activity
 
-The next technical activity is Phase 2: implement shared role, status, ObjectId, and DTO contracts with automated tests before unified authentication is refactored.
+Adapt the management backend to central authentication on port 5004 and connect it to the existing Figma-based administration portal without introducing a second token authority.
 

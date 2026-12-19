@@ -25,7 +25,7 @@ This document records the status of the local repository and distinguishes imple
 | Organisation approval | Pending state and page exist | No complete approval-to-login integration | Partial |
 | Student portal | Dashboard, profile, internships, applications, files, workspace, support, notifications on shared collections | Mapping tests, service health, protected-route check, lint, and build pass | Implemented and tested |
 | Student matching | Local skill-overlap ranking and optional external matcher call | Integrated fallback behavior exists | Implemented baseline |
-| Organisation portal | Figma-aligned React portal and views | Uses frontend-local/mock state | Frontend implemented; backend pending |
+| Organisation portal | Figma-aligned React portal connected to a canonical organisation service | Mapper tests, service startup, Atlas connection, health/auth guards, and web build pass | Implemented and tested |
 | Administration portal | Figma-aligned React portal and views | Not connected to an API | Frontend implemented; integration pending |
 | Management backend | Exists in teammate repository | Read-only code audit completed | Available for adaptation |
 | AI agent | Secured FastAPI service, student CV bridge, consent flow, and both matching directions | Python tests, health, authorization, student tests, lint, and build pass | Integrated; live Groq CV test pending configured key |
@@ -80,8 +80,10 @@ This document records the status of the local repository and distinguishes imple
 
 ### Organisation portal
 
-- UI is substantial, but there is no organisation API client, service, repository, or canonical database integration.
-- Internship management, applicant review, tasks, feedback, profile, and support still need persistence.
+- The React portal now loads canonical organisation data through a dedicated API client while preserving its design.
+- The organisation service authorizes verified companies through central auth and persists company profile, internships, applicant stages, placements, tasks, team assignments, and feedback in the shared schema.
+- Company-to-student AI matching is exposed only as an authenticated internal-service call with internship ownership checks.
+- Organisation support tickets remain pending because they are not represented in the current portal UI.
 
 ### Administration portal
 
@@ -105,8 +107,7 @@ This document records the status of the local repository and distinguishes imple
 ## Pending functionality
 
 - Read-only field and index compatibility inspection during each owning service refactor.
-- AI, organisation, and management integration with the shared schema.
-- Organisation service on port 5003.
+- Management integration with the shared schema.
 - Management service integration on port 5004 using the local frontend.
 - Secure AI service integration on port 8000.
 - Password recovery and email verification.
@@ -124,7 +125,7 @@ This document records the status of the local repository and distinguishes imple
 ## Test limitations
 
 - Auth has ad hoc scripts rather than a repeatable unit/integration suite.
-- Student service's current `npm test` script is a placeholder that fails intentionally.
+- Student and organisation services have focused contract/mapper tests but not complete endpoint integration coverage.
 - The web project has lint/build commands but no component or end-to-end tests.
 - Teammate management and AI repositories do not provide adequate automated coverage.
 - Database-connected scripts were not run during the audit because shared database access was explicitly prohibited.
