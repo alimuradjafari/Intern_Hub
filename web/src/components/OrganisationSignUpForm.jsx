@@ -6,11 +6,15 @@ import TermsCheckbox from "./TermsCheckbox";
 import AuthButton from "./AuthButton";
 import { useNavigate } from "react-router";
 import { validateRegistration } from "../utils/validation";
+import { postAuth } from "../auth/api";
+import { useState } from "react";
 
 export default function OrganisationSignUpForm() {
   const navigate = useNavigate();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
 
     const form = event.currentTarget;
@@ -31,13 +35,26 @@ export default function OrganisationSignUpForm() {
       formData.get("registrationNumber").trim(),
     );
 
-    // Organisation registration API will be connected here.
+    setBusy(true);
+    setError("");
 
-    navigate("/approval-pending", {
-      state: {
+    try {
+      await postAuth("/register", {
+        role: "organisation",
         organisationName,
-      },
-    });
+        registrationNumber: formData.get("registrationNumber"),
+        email: formData.get("email"),
+        password: formData.get("password"),
+        acceptTerms: formData.has("acceptTerms"),
+      });
+
+      navigate("/approval-pending", {
+        state: { organisationName },
+      });
+    } catch (registrationError) {
+      setError(registrationError.message);
+      setBusy(false);
+    }
   }
 
   return (
@@ -112,7 +129,14 @@ export default function OrganisationSignUpForm() {
       <TermsCheckbox />
 
       {/* Submit button */}
-      <AuthButton>Submit for approval</AuthButton>
+      <AuthButton disabled={busy}>
+        {busy ? "Submitting..." : "Submit for approval"}
+      </AuthButton>
+      {error && (
+        <p role="alert" className="text-xs font-medium text-[#dc4343]">
+          {error}
+        </p>
+      )}
     </form>
   );
 }

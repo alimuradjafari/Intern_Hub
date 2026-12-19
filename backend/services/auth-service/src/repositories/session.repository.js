@@ -3,56 +3,69 @@ import Session from "../models/session.model.js";
 function active(id) {
   return {
     _id: id,
-    revokedAt: null,
-    expiresAt: {
+    revoked_at: null,
+    expires_at: {
       $gt: new Date(),
     },
   };
 }
 
+function toSession(document) {
+  if (!document) return null;
+
+  return {
+    id: document.id,
+    accountId: document.account_id.toString(),
+    accountType: document.account_type,
+    expiresAt: document.expires_at,
+  };
+}
+
 class SessionRepository {
-  create(accountId, { tokenHash, expiresAt }) {
-    return Session.create({
-      accountId,
-      tokenHash,
-      expiresAt,
-    });
+  async create(accountId, accountType, { tokenHash, expiresAt }) {
+    return toSession(await Session.create({
+      account_id: accountId,
+      account_type: accountType,
+      token_hash: tokenHash,
+      expires_at: expiresAt,
+    }));
   }
 
-  isActive(id, accountId) {
+  isActive(id, accountId, accountType) {
     return Session.exists({
       ...active(id),
-      accountId,
+      account_id: accountId,
+      account_type: accountType,
     });
   }
 
-  rotate(id, oldHash, newHash) {
-    return Session.findOneAndUpdate(
+  async rotate(id, oldHash, newHash) {
+    return toSession(await Session.findOneAndUpdate(
       {
         ...active(id),
-        tokenHash: oldHash,
+        token_hash: oldHash,
       },
       {
         $set: {
-          tokenHash: newHash,
+          token_hash: newHash,
         },
       },
       {
         returnDocument: "after",
         runValidators: true,
       }
-    );
+    ));
   }
 
   revoke(id) {
     return Session.updateOne(
       {
         _id: id,
-        revokedAt: null,
+        revoked_at: null,
       },
       {
         $set: {
-          revokedAt: new Date(),
+          revoked_at: new Date(),
         },
       }
     );

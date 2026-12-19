@@ -21,6 +21,10 @@ export async function registerAccount({
   email,
   password,
   role,
+  firstName,
+  lastName,
+  organisationName,
+  registrationNumber,
 }) {
   const passwordHash = await bcrypt.hash(
     password,
@@ -32,6 +36,10 @@ export async function registerAccount({
       email,
       passwordHash,
       role,
+      firstName,
+      lastName,
+      organisationName,
+      registrationNumber,
       termsAcceptedAt: new Date(),
     });
 
@@ -42,10 +50,7 @@ export async function registerAccount({
       status: account.status,
     };
   } catch (error) {
-    if (
-      error.code === 11000 &&
-      error.keyPattern?.email
-    ) {
+    if (error.code === 11000) {
       return null;
     }
 
@@ -66,7 +71,7 @@ export async function loginAccount({
   role,
 }) {
   const account =
-    await authRepository.findForLogin(email);
+    await authRepository.findForLogin(email, role);
 
   const matches = await bcrypt.compare(
     password,
@@ -76,7 +81,6 @@ export async function loginAccount({
   if (
     !account ||
     !matches ||
-    account.role !== role ||
     account.status !== "active"
   ) {
     return null;
@@ -93,6 +97,7 @@ export async function loginAccount({
 
   const session = await sessions.create(
     current.id,
+    current.canonicalRole,
     fresh
   );
 
@@ -151,13 +156,14 @@ export async function refreshSession({
   }
 
   const account = await authRepository.findById(
-    session.accountId
+    session.accountId,
+    role,
   );
 
   if (
     !account ||
     account.status !== "active" ||
-    account.role !== role
+    account.canonicalRole !== session.accountType
   ) {
     await sessions.revoke(id);
 

@@ -36,7 +36,8 @@ export async function authenticate(req, res, next) {
   try {
     const activeSession = await sessions.isActive(
       payload.sid,
-      payload.sub
+      payload.sub,
+      authRepository.accountType(payload.role),
     );
 
     if (!activeSession) {
@@ -44,7 +45,8 @@ export async function authenticate(req, res, next) {
     }
 
     const account = await authRepository.findById(
-      payload.sub
+      payload.sub,
+      payload.role,
     );
 
     if (

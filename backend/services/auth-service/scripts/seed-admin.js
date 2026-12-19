@@ -10,7 +10,7 @@ import {
   confirm,
 } from "@inquirer/prompts";
 
-import Account from "../src/models/account.model.js";
+import Management from "../src/models/management.model.js";
 
 import {
   loginSchema,
@@ -19,11 +19,10 @@ import {
 async function seedAdmin() {
   // Read MongoDB connection string
 
-  const uri =
-    process.env.MONGODB_URI ||
-    process.env.MONGO_URI;
+  const uri = process.env.MONGODB_URI;
+  const databaseName = process.env.DB_NAME;
 
-  if (!uri) {
+  if (!uri || !databaseName) {
     console.error(
       "Check the MongoDB URI variable in the auth-service .env file."
     );
@@ -36,6 +35,7 @@ async function seedAdmin() {
   // Connect to MongoDB
 
   await mongoose.connect(uri, {
+    dbName: databaseName,
     autoIndex: false,
     autoCreate: false,
     serverSelectionTimeoutMS: 10000,
@@ -48,7 +48,7 @@ async function seedAdmin() {
 
   // Check whether an administrator already exists
 
-  if (await Account.exists({ role: "admin" })) {
+  if (await Management.exists({})) {
     console.log(
       "An administrator already exists. Nothing changed."
     );
@@ -72,7 +72,7 @@ async function seedAdmin() {
 
   // Prevent duplicate accounts
 
-  if (await Account.exists({ email })) {
+  if (await Management.exists({ email })) {
     console.log(
       "That email already has an account. Nothing changed."
     );
@@ -130,11 +130,14 @@ async function seedAdmin() {
 
   // Create administrator account
 
-  await Account.create({
+  const name = email.split("@", 1)[0];
+
+  await Management.create({
+    first_name: name,
+    last_name: "Administrator",
     email,
-    passwordHash,
-    role: "admin",
-    status: "active",
+    password_hash: passwordHash,
+    status: "ACTIVE",
   });
 
   console.log(

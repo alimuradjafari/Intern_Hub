@@ -6,7 +6,9 @@ import {
   connectDatabase,
 } from "./config/database.js";
 
-import Account from "./models/account.model.js";
+import {
+  initialiseAuthModels,
+} from "./models/index.js";
 
 const PORT = process.env.PORT || 5001;
 
@@ -18,11 +20,10 @@ async function startServer() {
       `MongoDB connected: ${database.name}`,
     );
 
-    // Wait for account indexes
-    await Account.init();
+    await initialiseAuthModels();
 
     console.log(
-      "Account model initialised",
+      "Authentication models initialised",
     );
 
     app.listen(PORT, () => {

@@ -47,7 +47,7 @@ Exit condition: canonical collections are confirmed through read-only connectivi
 
 ## Phase 2 — Contract helpers and automated test foundation
 
-Status: **Pending Phase 1**
+Status: **Completed for authentication; remaining service DTO contracts continue with their owning phases**
 
 Tasks:
 
@@ -63,7 +63,7 @@ Exit condition: contracts are executable and tested without a live shared databa
 
 ## Phase 3 — Unified authentication
 
-Status: **Pending Phase 2**
+Status: **Completed locally**
 
 Dependencies:
 

@@ -281,6 +281,8 @@ unique(token_hash)
 TTL(expires_at)
 ```
 
+This collection and its indexes have been initialized successfully in the shared database. It contained no session documents immediately after initialization.
+
 ### `student_documents`
 
 Proposed replacement/evolution of `student_files`:

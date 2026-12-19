@@ -7,11 +7,14 @@ import { useState } from "react";
 import { CircleCheck } from "lucide-react";
 
 import { validateRegistration } from "../utils/validation";
+import { postAuth } from "../auth/api";
 
 export default function StudentSignUpForm() {
   const [success, setSuccess] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
 
     const form = event.currentTarget;
@@ -26,9 +29,26 @@ export default function StudentSignUpForm() {
     formData.set("lastName", formData.get("lastName").trim());
     formData.set("email", formData.get("email").trim());
 
-    // Student registration API will be connected here.
+    setBusy(true);
+    setError("");
 
-    setSuccess(true);
+    try {
+      await postAuth("/register", {
+        role: "student",
+        firstName: formData.get("firstName"),
+        lastName: formData.get("lastName"),
+        email: formData.get("email"),
+        password: formData.get("password"),
+        acceptTerms: formData.has("acceptTerms"),
+      });
+
+      form.reset();
+      setSuccess(true);
+    } catch (registrationError) {
+      setError(registrationError.message);
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -82,7 +102,14 @@ export default function StudentSignUpForm() {
       <TermsCheckbox />
 
       {/* Registration button */}
-      <AuthButton>Create student account</AuthButton>
+      <AuthButton disabled={busy}>
+        {busy ? "Creating account..." : "Create student account"}
+      </AuthButton>
+      {error && (
+        <p role="alert" className="text-xs font-medium text-[#dc4343]">
+          {error}
+        </p>
+      )}
       {success && (
         <div
           role="status"
@@ -93,8 +120,7 @@ export default function StudentSignUpForm() {
           <CircleCheck size={15} className="shrink-0" />
 
           <p className="text-[10px] font-medium">
-            All fields are valid. Registration will be available when the server
-            is connected.
+            Account created. You can now sign in.
           </p>
         </div>
       )}

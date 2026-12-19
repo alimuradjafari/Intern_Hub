@@ -2,14 +2,19 @@ import mongoose from "mongoose";
 
 const sessionSchema = new mongoose.Schema(
   {
-    accountId: {
+    account_id: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "Account",
       required: true,
       index: true,
     },
 
-    tokenHash: {
+    account_type: {
+      type: String,
+      enum: ["STUDENT", "COMPANY", "MANAGEMENT"],
+      required: true,
+    },
+
+    token_hash: {
       type: String,
       required: true,
       unique: true,
@@ -17,23 +22,28 @@ const sessionSchema = new mongoose.Schema(
       match: /^[a-f0-9]{64}$/,
     },
 
-    expiresAt: {
+    expires_at: {
       type: Date,
       required: true,
       expires: 0,
     },
 
-    revokedAt: {
+    revoked_at: {
       type: Date,
       default: null,
     },
   },
   {
-    timestamps: true,
+    collection: "sessions",
+    versionKey: false,
+    timestamps: {
+      createdAt: "created_at",
+      updatedAt: "updated_at",
+    },
 
     toJSON: {
       transform(_doc, result) {
-        delete result.tokenHash;
+        delete result.token_hash;
         return result;
       },
     },

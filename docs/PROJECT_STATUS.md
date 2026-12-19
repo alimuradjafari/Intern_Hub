@@ -18,8 +18,8 @@ This document records the status of the local repository and distinguishes imple
 | Area | Implementation | Verification | Status |
 |---|---|---|---|
 | Public website | React pages, listings, search/filter UI, responsive layout | Developed and visually used | Implemented |
-| Authentication frontend | Registration/login pages for three roles; recovery and approval pages | Login/registration flows previously exercised | Partially tested |
-| Authentication backend | Registration, login, JWT, refresh rotation, logout, sessions, role guards, admin seed | Developer reported testing; ad hoc scripts exist | Implemented and manually tested |
+| Authentication frontend | Registration/login pages for three roles; recovery and approval pages | Registration is connected; production build passes | Implemented except recovery |
+| Authentication backend | Unified canonical account repositories, JWT, refresh rotation, logout, sessions, role guards, management seed | Unit tests, startup, health, and protected-route checks pass | Implemented and tested |
 | Password recovery | Frontend pages only | No backend endpoints | Pending backend |
 | Email verification | Account field exists | No verification flow | Pending |
 | Organisation approval | Pending state and page exist | No complete approval-to-login integration | Partial |
@@ -45,14 +45,16 @@ This document records the status of the local repository and distinguishes imple
 ### Authentication service
 
 - Express and Mongoose service on the intended auth boundary.
-- Account registration for student and organisation roles.
-- Student, organisation, and administrator login through the current `accounts` collection.
+- Student registration in `student` and organisation registration in `company`.
+- Student, organisation, and administrator login through `student`, `company`, and `management`.
 - bcrypt password hashing.
 - Fifteen-minute HS256 access tokens with issuer/audience validation.
 - Seven-day signed HttpOnly refresh cookies.
 - Hashed refresh tokens, rotation, expiry, and session revocation.
 - Database session validation on protected requests.
 - Role authorization, login rate limiting, request validation, CORS, and origin checks.
+- Canonical role mapping between `STUDENT`/`COMPANY`/`MANAGEMENT` and frontend roles.
+- Company verification enforcement during organisation login.
 
 ### Student service
 
@@ -70,9 +72,8 @@ This document records the status of the local repository and distinguishes imple
 ### Authentication
 
 - Forgot-password and reset-password screens have no backend flow.
-- Organisation registration does not yet write to the canonical `company` collection.
-- Company approval is not consistently enforced by the unified auth service.
-- Admin authentication currently targets the local `accounts` model, while the teammate management service has a conflicting login system.
+- Email verification remains pending.
+- The teammate management service must still be changed to trust the unified auth service instead of issuing its own tokens.
 
 ### Organisation portal
 

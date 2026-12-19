@@ -8,6 +8,7 @@
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
     "db:inspect": "node scripts/inspect-database.js",
+    "db:inspect-schema": "node scripts/inspect-schema.js",
     "seed": "node scripts/seed.js",
     "manage": "node scripts/manage.js"
   },

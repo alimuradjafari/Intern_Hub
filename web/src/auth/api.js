@@ -53,13 +53,19 @@ export async function postAuth(path, body = {}) {
         );
       }
 
+      const expectsSession = [
+        "/login",
+        "/refresh",
+      ].includes(path);
+
       if (
-        !data?.accessToken ||
-        ![
-          "student",
-          "organisation",
-          "admin",
-        ].includes(data.account?.role)
+        expectsSession &&
+        (!data?.accessToken ||
+          ![
+            "student",
+            "organisation",
+            "admin",
+          ].includes(data.account?.role))
       ) {
         throw new Error(
           "Unexpected login response. Check VITE_AUTH_URL."

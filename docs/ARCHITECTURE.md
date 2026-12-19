@@ -54,7 +54,7 @@ The frontend must not:
 
 ## Auth service — port 5001
 
-The auth service is the sole identity and token authority.
+The auth service is the sole identity and token authority. Its canonical collection adapters and polymorphic refresh sessions are implemented.
 
 Responsibilities:
 
@@ -175,8 +175,8 @@ The browser must not invoke privileged AI endpoints directly. Student and organi
 
 | Concern | Current | Target |
 |---|---|---|
-| Identity storage | Generic `accounts` | `student`, `company`, `management` |
-| Token authority | Local auth plus teammate management auth | Central auth only |
+| Identity storage | `student`, `company`, `management` | Implemented in central auth |
+| Token authority | Central auth locally; teammate management auth still pending removal | Central auth only |
 | Student data | Independent student collections | Shared canonical collections with DTO mapping |
 | Organisation backend | Missing | Dedicated service on 5003 |
 | Management backend | External, separate auth | Adapted service on 5004 |
