@@ -231,5 +231,20 @@ Phases 5-9 -> Phase 10: Release readiness
 
 ## Current next activity
 
-Adapt the management backend to central authentication on port 5004 and connect it to the existing Figma-based administration portal without introducing a second token authority.
+Complete the Student and Organisation cloud-deployment track documented in `CLOUD_DEPLOYMENT.md`. Begin with a verified Auth Docker image, then containerize the remaining in-scope services before introducing Kubernetes.
+
+## Phase 11 — Student and Organisation cloud deployment
+
+Status: **In progress — Auth image built and health-verified; remaining service images pending**
+
+Scope:
+
+- Containerize Web, Auth, Student, Organisation, and AI only.
+- Keep MongoDB Atlas external to the cluster.
+- Verify the complete container system with Docker Compose.
+- Add Kubernetes Deployments, ClusterIP Services, Ingress, health probes, and resource controls.
+- Add Metrics Server and one evidence-based HPA.
+- Run safe read-only load tests and document scaling, self-healing, update, rollback, and cost results.
+
+Exit condition: the in-scope platform runs reproducibly in local Kubernetes and the cloud-rubric evidence is recorded without committed secrets or real test email.
 
