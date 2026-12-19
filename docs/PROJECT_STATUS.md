@@ -1,0 +1,127 @@
+# InternHub Project Status
+
+Last audited: 2026-12-19
+
+This document records the status of the local repository and distinguishes implementation from verification. “Implemented” means code exists and is connected. “Tested” means the developer previously reported manual verification or executable checks exist; the repository does not yet have a comprehensive automated test suite.
+
+## Repository state at the audit
+
+- Branch: `main`, tracking `origin/main`.
+- Latest audited commit: `95d18c8`.
+- No modified or staged tracked files were present.
+- `backend/services/ai-agent-service/` was untracked and contained three files copied from the teammate AI repository.
+- `backend/api-gateway/` existed but was empty.
+- No local organisation service or management service existed.
+
+## Status summary
+
+| Area | Implementation | Verification | Status |
+|---|---|---|---|
+| Public website | React pages, listings, search/filter UI, responsive layout | Developed and visually used | Implemented |
+| Authentication frontend | Registration/login pages for three roles; recovery and approval pages | Login/registration flows previously exercised | Partially tested |
+| Authentication backend | Registration, login, JWT, refresh rotation, logout, sessions, role guards, admin seed | Developer reported testing; ad hoc scripts exist | Implemented and manually tested |
+| Password recovery | Frontend pages only | No backend endpoints | Pending backend |
+| Email verification | Account field exists | No verification flow | Pending |
+| Organisation approval | Pending state and page exist | No complete approval-to-login integration | Partial |
+| Student portal | Dashboard, profile, internships, applications, files, workspace, support, notifications | Developer reported manual testing | Implemented and manually tested |
+| Student matching | Local skill-overlap ranking and optional external matcher call | Integrated fallback behavior exists | Implemented baseline |
+| Organisation portal | Figma-aligned React portal and views | Uses frontend-local/mock state | Frontend implemented; backend pending |
+| Administration portal | Figma-aligned React portal and views | Not connected to an API | Frontend implemented; integration pending |
+| Management backend | Exists in teammate repository | Read-only code audit completed | Available for adaptation |
+| AI agent | Full service exists in teammate repository; three core files copied locally | Local service is not runnable | Integration pending |
+| Shared database migration | Contract agreed in principle | Shared data not inspected during audit | Pending approval |
+| Automated tests | No cohesive suite | Student/management test scripts are absent or placeholders | Pending |
+
+## Implemented local functionality
+
+### Web application
+
+- React 19 single-page application with Vite and Tailwind CSS.
+- Public landing page and internship discovery components.
+- Role-aware routes for students, organisations, and administrators.
+- Shared dashboard layout, sidebar, headers, forms, cards, and responsive behavior.
+- Authentication state restoration, scheduled access-token renewal, and cross-tab synchronization.
+
+### Authentication service
+
+- Express and Mongoose service on the intended auth boundary.
+- Account registration for student and organisation roles.
+- Student, organisation, and administrator login through the current `accounts` collection.
+- bcrypt password hashing.
+- Fifteen-minute HS256 access tokens with issuer/audience validation.
+- Seven-day signed HttpOnly refresh cookies.
+- Hashed refresh tokens, rotation, expiry, and session revocation.
+- Database session validation on protected requests.
+- Role authorization, login rate limiting, request validation, CORS, and origin checks.
+
+### Student service
+
+- Authenticated student-only API with auth-service verification.
+- Automatic profile creation on first access.
+- Profile details, education, experience, skills, revision checks, and profile completeness.
+- Photo processing and CV/document storage in MongoDB.
+- Internship browsing, saving, searching, filtering, and match scores.
+- Application submission, snapshots, tracking, withdrawal, and CSV export.
+- Selected-placement workspace, tasks, submissions, feedback, and grades.
+- Support ticket creation/closure and notification-read state.
+
+## Partially completed areas
+
+### Authentication
+
+- Forgot-password and reset-password screens have no backend flow.
+- Organisation registration does not yet write to the canonical `company` collection.
+- Company approval is not consistently enforced by the unified auth service.
+- Admin authentication currently targets the local `accounts` model, while the teammate management service has a conflicting login system.
+
+### Organisation portal
+
+- UI is substantial, but there is no organisation API client, service, repository, or canonical database integration.
+- Internship management, applicant review, tasks, feedback, profile, and support still need persistence.
+
+### Administration portal
+
+- Local UI is not connected to the teammate management backend.
+- The teammate backend provides useful endpoints but has a separate JWT contract, broad CORS, destructive delete operations, limited validation, and no meaningful automated tests.
+
+### AI agent
+
+- The teammate service supports CV extraction, schema validation, matching, DSL rules, skill gaps, application recommendations, traces, and email.
+- The local copy lacks the FastAPI entry point and dependency manifest.
+- Authentication, consent, settings integration, email suppression, upload limits, and safe identity handling are not implemented.
+
+## Updated implementation direction
+
+- Previous local/development data is disposable; no legacy-data migration is required.
+- Backend services will be refactored directly to the shared schema.
+- Existing teammate data and collections in the shared Atlas database must be preserved.
+- The read-only connectivity gate succeeded against `internhub` and confirmed nine existing canonical collections: `agent_traces`, `applications`, `company`, `internship`, `management`, `notification_logs`, `platform_settings`, `resume`, and `student`.
+
+## Pending functionality
+
+- Read-only field and index compatibility inspection during each owning service refactor.
+- Direct repository refactoring to the shared schema after read-only inspection.
+- Unified authentication across `student`, `company`, and `management`.
+- Organisation service on port 5003.
+- Management service integration on port 5004 using the local frontend.
+- Secure AI service integration on port 8000.
+- Password recovery and email verification.
+- Comprehensive automated tests and CI.
+- Deployment configuration, monitoring, and production hardening.
+
+## Known cleanup candidates
+
+- `web/src/pages/student/StudentPortal.jsx` and `web/src/student/StudentPortal.jsx` are identical; the routed application uses the former.
+- Several older split student pages and mock-data files appear to be superseded by the consolidated portal and require import verification before removal.
+- A malformed tracked filename exists at the repository root and appears unrelated to runtime code.
+- Default Vite assets and the empty API gateway may be unused.
+- Cleanup must occur only after dependency and Git-history review.
+
+## Test limitations
+
+- Auth has ad hoc scripts rather than a repeatable unit/integration suite.
+- Student service's current `npm test` script is a placeholder that fails intentionally.
+- The web project has lint/build commands but no component or end-to-end tests.
+- Teammate management and AI repositories do not provide adequate automated coverage.
+- Database-connected scripts were not run during the audit because shared database access was explicitly prohibited.
+

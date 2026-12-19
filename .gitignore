@@ -1,0 +1,19 @@
+# Secrets and local configuration
+**/.env
+**/.env.*
+!**/.env.example
+
+# Dependencies and virtual environments
+**/node_modules/
+**/.venv/
+**/venv/
+**/__pycache__/
+**/*.py[cod]
+
+# Build, test and editor output
+**/dist/
+**/coverage/
+**/*.log
+.vscode/
+.idea/
+

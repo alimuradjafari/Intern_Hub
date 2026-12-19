@@ -7,14 +7,14 @@ export async function connectDatabase() {
     throw new Error("MONGODB_URI is missing");
   }
 
-  if (!process.env.MONGODB_DB_NAME) {
-    throw new Error("MONGODB_DB_NAME is missing");
+  if (!process.env.DB_NAME) {
+    throw new Error("DB_NAME is missing");
   }
 
   if (!connectionPromise) {
     connectionPromise = mongoose
       .connect(process.env.MONGODB_URI, {
-        dbName: process.env.MONGODB_DB_NAME,
+        dbName: process.env.DB_NAME,
       })
       .catch((error) => {
         connectionPromise = null;

@@ -1,17 +1,24 @@
 import "dotenv/config";
 import { MongoClient } from "mongodb";
 
-const uri = process.env.STUDENT_MONGODB_URI;
+const databaseName = process.env.DB_NAME;
 
-if (!uri) {
-  throw new Error("STUDENT_MONGODB_URI is missing.");
+if (!process.env.MONGODB_URI) {
+  throw new Error("MONGODB_URI is missing.");
 }
 
-export const client = new MongoClient(uri, {
-  serverSelectionTimeoutMS: 10000,
-});
+if (!databaseName) {
+  throw new Error("DB_NAME is missing.");
+}
 
-const db = client.db();
+export const client = new MongoClient(
+  process.env.MONGODB_URI,
+  {
+    serverSelectionTimeoutMS: 10000,
+  },
+);
+
+const db = client.db(databaseName);
 
 export const profiles = db.collection("student_profiles");
 
