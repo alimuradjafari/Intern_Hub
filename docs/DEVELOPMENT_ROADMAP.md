@@ -235,7 +235,7 @@ Complete the Student and Organisation cloud-deployment track documented in `CLOU
 
 ## Phase 11 — Student and Organisation cloud deployment
 
-Status: **In progress — basic Kubernetes files pass offline checks; local cluster deployment waits for Docker Desktop Kubernetes**
+Status: **In progress — probes, resource limits, Ingress, and HPA manifests added and validated offline; live apply & load tests wait for Docker Desktop**
 
 Scope:
 

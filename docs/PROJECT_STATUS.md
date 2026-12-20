@@ -120,8 +120,8 @@ This document records the status of the local repository and distinguishes imple
 - The `internhub-auth:dev` image builds successfully, connects through runtime configuration, returns HTTP 200, and reaches Docker's `healthy` state.
 - Student, Organisation, AI, and Web images build successfully and pass their container health checks.
 - Docker Compose starts the full in-scope system, all services pass health checks, and private service-name networking works.
-- Five Kubernetes Deployments and five ClusterIP Services pass Kustomize rendering checks; live deployment waits for Docker Desktop Kubernetes to be enabled.
-- Ingress, Kubernetes probes/resources, autoscaling, load testing, and cloud evidence remain pending subsequent focused phases.
+- Five Kubernetes Deployments, five ClusterIP Services, health probes, CPU/memory requests & limits, an Ingress (`k8s/ingress.yaml`), and a `student` HPA (`k8s/hpa.yaml`) pass `kubectl kustomize k8s` rendering checks.
+- Base Deployments and Services were previously verified running in Docker Desktop Kubernetes (`internhub` namespace); Docker Desktop is currently stopped, so applying the updated manifests, verifying `kube-proxy`, installing NGINX Ingress Controller + Metrics Server, and recording load/recovery/rollback evidence remain next.
 
 ## Known cleanup candidates
 

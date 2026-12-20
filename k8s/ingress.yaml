@@ -1,0 +1,38 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: internhub
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: localhost
+      http:
+        paths:
+          - path: /api/auth
+            pathType: Prefix
+            backend:
+              service:
+                name: auth
+                port:
+                  number: 5001
+          - path: /api/student
+            pathType: Prefix
+            backend:
+              service:
+                name: student
+                port:
+                  number: 5002
+          - path: /api/organisation
+            pathType: Prefix
+            backend:
+              service:
+                name: organisation
+                port:
+                  number: 5003
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web
+                port:
+                  number: 8080

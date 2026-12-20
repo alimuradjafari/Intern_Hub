@@ -10,3 +10,5 @@ resources:
   - student.yaml
   - organisation.yaml
   - web.yaml
+  - ingress.yaml
+  - hpa.yaml

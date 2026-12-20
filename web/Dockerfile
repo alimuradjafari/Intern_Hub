@@ -7,6 +7,13 @@ RUN npm ci
 
 COPY . .
 
+ARG VITE_AUTH_URL=http://localhost:5001/api/auth
+ARG VITE_STUDENT_URL=http://localhost:5002/api/student
+ARG VITE_ORGANISATION_URL=http://localhost:5003/api/organisation
+ENV VITE_AUTH_URL=$VITE_AUTH_URL \
+    VITE_STUDENT_URL=$VITE_STUDENT_URL \
+    VITE_ORGANISATION_URL=$VITE_ORGANISATION_URL
+
 RUN npm run build
 
 FROM nginxinc/nginx-unprivileged:1.29-alpine

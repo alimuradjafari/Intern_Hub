@@ -167,11 +167,21 @@ The expected result is one node with the status `Ready`.
 
 ## Next steps
 
-1. Enable Docker Desktop Kubernetes and deploy these basic files.
-2. Add browser networking and Kubernetes health checks.
-3. Set safe CPU and memory amounts.
-4. Add automatic scaling to one busy service.
-5. Test low, normal, and high traffic.
-6. Record screenshots, results, recovery tests, updates, rollbacks, and estimated costs.
+Implemented in `k8s/` and validated offline with `kubectl kustomize k8s`:
+
+- `readinessProbe` and `livenessProbe` on all 5 services (`/health`).
+- CPU and memory `requests` and `limits` on all 5 services.
+- `k8s/ingress.yaml` (`nginx` class) routing `/api/auth`, `/api/student`, `/api/organisation`, and `/` (keeping `ai` private inside the cluster).
+- `k8s/hpa.yaml` autoscaling `student` from 1 to 3 replicas at 60% CPU.
+- Optional `VITE_AUTH_URL`, `VITE_STUDENT_URL`, and `VITE_ORGANISATION_URL` build args in `web/Dockerfile` (defaults stay `http://localhost:5001/5002/5003`).
+
+Remaining live steps (once Docker Desktop is started):
+
+1. Confirm `kube-proxy` and all nodes are healthy (`kubectl get pods -n kube-system`).
+2. Install NGINX Ingress Controller and Metrics Server in Docker Desktop Kubernetes.
+3. Apply manifests (`kubectl apply -k k8s`).
+4. Rebuild `internhub-web:dev` with relative API URLs (`/api/auth`, `/api/student`, `/api/organisation`) if using Ingress on `http://localhost` (and update `WEB_ORIGIN` to `http://localhost`).
+5. Test low, normal, and high traffic, plus pod recovery, update, and rollback.
+6. Record screenshots, results, and estimated costs.
 
 MongoDB will stay in Atlas. We will not commit real secrets or send real emails during tests.
