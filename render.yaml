@@ -1,0 +1,105 @@
+services:
+  - type: web
+    name: internhub-auth
+    runtime: docker
+    plan: free
+    dockerContext: ./backend/services/auth-service
+    dockerfilePath: ./backend/services/auth-service/Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_NAME
+        value: internhub
+      - key: MONGODB_URI
+        sync: false
+      - key: WEB_ORIGIN
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        sync: false
+      - key: COOKIE_SECRET
+        sync: false
+
+  - type: web
+    name: internhub-ai
+    runtime: docker
+    plan: free
+    dockerContext: ./backend/services/ai-agent-service
+    dockerfilePath: ./backend/services/ai-agent-service/Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: DB_NAME
+        value: internhub
+      - key: EMAIL_DELIVERY_ENABLED
+        value: "false"
+      - key: MONGODB_URI
+        sync: false
+      - key: AI_SERVICE_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b
+
+  - type: web
+    name: internhub-student
+    runtime: docker
+    plan: free
+    dockerContext: ./backend/services/student-service
+    dockerfilePath: ./backend/services/student-service/Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: DB_NAME
+        value: internhub
+      - key: MONGODB_URI
+        sync: false
+      - key: WEB_ORIGIN
+        sync: false
+      - key: AUTH_URL
+        sync: false
+      - key: AI_AGENT_URL
+        sync: false
+      - key: AI_SERVICE_KEY
+        sync: false
+
+  - type: web
+    name: internhub-organisation
+    runtime: docker
+    plan: free
+    dockerContext: ./backend/services/organisation-service
+    dockerfilePath: ./backend/services/organisation-service/Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_NAME
+        value: internhub
+      - key: MONGODB_URI
+        sync: false
+      - key: WEB_ORIGIN
+        sync: false
+      - key: AUTH_URL
+        sync: false
+      - key: AI_AGENT_URL
+        sync: false
+      - key: AI_SERVICE_KEY
+        sync: false
+
+  - type: web
+    name: internhub-web
+    runtime: docker
+    plan: free
+    dockerContext: ./web
+    dockerfilePath: ./web/Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: AUTH_UPSTREAM
+        sync: false
+      - key: STUDENT_UPSTREAM
+        sync: false
+      - key: ORGANISATION_UPSTREAM
+        sync: false

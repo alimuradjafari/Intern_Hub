@@ -3,6 +3,7 @@ import express from "express";
 import authRoutes from "./routes/auth.routes.js";
 
 const app = express();
+app.set("trust proxy", 1);
 
 // Parse incoming JSON
 app.use(

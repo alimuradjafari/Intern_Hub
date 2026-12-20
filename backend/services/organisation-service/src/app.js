@@ -8,6 +8,7 @@ import { organisationOnly } from "./security.js";
 import { statePatchSchema } from "./validation.js";
 
 const app = express();
+app.set("trust proxy", 1);
 app.disable("x-powered-by");
 
 app.use(

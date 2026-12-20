@@ -2,7 +2,10 @@ const organisationBase =
   import.meta.env.VITE_ORGANISATION_URL ||
   "http://localhost:5003/api/organisation";
 
-const publicURL = new URL("/api/public/internships", organisationBase).toString();
+const publicURL = new URL(
+  "/api/public/internships",
+  new URL(organisationBase, window.location.origin),
+).toString();
 
 export async function loadPublicInternships() {
   const response = await fetch(publicURL, {
