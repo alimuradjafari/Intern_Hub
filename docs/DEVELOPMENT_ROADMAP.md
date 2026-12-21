@@ -140,7 +140,7 @@ Exit condition: organisation workflows persist to canonical collections and inte
 
 ## Phase 7 — Management service integration
 
-Status: **In progress; depends on completed auth and canonical repositories**
+Status: **Completed locally; secure administrator invitation remains in Phase 9**
 
 Tasks:
 
@@ -198,7 +198,7 @@ Exit condition: existing recovery and approval frontend pages use completed back
 
 ## Phase 10 — Cleanup, quality, and release readiness
 
-Status: **Pending integrated system**
+Status: **In progress — cross-service unit tests and production build pass**
 
 Tasks:
 
@@ -231,20 +231,20 @@ Phases 5-9 -> Phase 10: Release readiness
 
 ## Current next activity
 
-Complete the Student and Organisation cloud-deployment track documented in `CLOUD_DEPLOYMENT.md`. Begin with a verified Auth Docker image, then containerize the remaining in-scope services before introducing Kubernetes.
+Sync the Render Blueprint (`render.yaml`) to deploy `internhub-management` alongside the live Student, Organisation, Auth, AI, and Web services, then complete Kubernetes live evidence and Phase 9/10 cleanup.
 
-## Phase 11 — Student and Organisation cloud deployment
+## Phase 11 — Cloud deployment
 
-Status: **In progress — probes, resource limits, Ingress, and HPA manifests added and validated offline; live apply & load tests wait for Docker Desktop**
+Status: **In progress — all five core services deployed live on Render; `management-service` added for Render sync; Kubernetes probes, limits, Ingress, and HPA manifests validated offline**
 
 Scope:
 
-- Containerize Web, Auth, Student, Organisation, and AI only.
+- Containerize Web, Auth, Student, Organisation, Management, and AI.
 - Keep MongoDB Atlas external to the cluster.
 - Verify the complete container system with Docker Compose.
 - Add Kubernetes Deployments, ClusterIP Services, Ingress, health probes, and resource controls.
 - Add Metrics Server and one evidence-based HPA.
 - Run safe read-only load tests and document scaling, self-healing, update, rollback, and cost results.
 
-Exit condition: the in-scope platform runs reproducibly in local Kubernetes and the cloud-rubric evidence is recorded without committed secrets or real test email.
+Exit condition: the in-scope platform runs reproducibly in local Kubernetes and Render, and the cloud-rubric evidence is recorded without committed secrets or real test email.
 

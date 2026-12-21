@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import {
   Link,
@@ -28,6 +28,8 @@ import Footer from "../components/Footer";
 
 import { initials } from "../data/organisation";
 import { internships } from "../data/internships";
+import { useAuth } from "../auth/AuthProvider";
+import { managementRequest } from "../management/client";
 
 import {
   Heading,
@@ -84,7 +86,7 @@ const nav = [
 // ORGANISATION APPROVAL DATA
 // ==================================================
 
-const approvals = [
+const _approvals = [
   [
     "Quantum Works",
     "Technology",
@@ -138,7 +140,7 @@ const approvals = [
 // USERS AND ACCOUNTS DATA
 // ==================================================
 
-const users = [
+const _users = [
   [
     "Ahmed Khan",
     "ahmed.khan@university.edu",
@@ -194,7 +196,7 @@ const users = [
 // MODERATION REPORTS
 // ==================================================
 
-const reports = [
+const _reports = [
   [
     "High",
     "Spam or misleading listing",
@@ -321,18 +323,46 @@ function Badge({ text }) {
 // ==================================================
 
 export function AdminLayout() {
-  const [data, setData] = useState({
-    approvals,
-    users,
-    reports,
-    settings: {},
-  });
+  const { session, renew } = useAuth();
+  const [data, setData] = useState(null);
+  const [error, setError] = useState("");
 
   const [modal, setModal] = useState(null);
 
   const [notice, setNotice] = useState(
-    "12 organisations awaiting review.",
+    "Administration data is loading.",
   );
+
+  const call = useCallback(async (...args) => {
+    try { return await managementRequest(session.accessToken, ...args); }
+    catch (requestError) {
+      if (requestError.status !== 401) throw requestError;
+      const fresh = await renew();
+      if (!fresh) throw requestError;
+      return managementRequest(fresh.accessToken, ...args);
+    }
+  }, [session, renew]);
+
+  useEffect(() => {
+    let active = true;
+    call()
+      .then((value) => {
+        if (!active) return;
+        setData(value);
+        const count = value.approvals.filter((item) => ["Pending", "Needs info"].includes(item.status)).length;
+        setNotice(`${count} organisations awaiting review.`);
+      })
+      .catch((reason) => active && setError(reason.message));
+    return () => { active = false; };
+  }, [call]);
+
+  if (!data) {
+    return (
+      <div className="grid min-h-dvh place-items-center bg-[#f7f8fb] px-6 text-center text-sm text-[#687085]">
+        {error || "Loading administration portal..."}
+      </div>
+    );
+  }
 
   const pending = data.approvals.filter(
     (item) =>
@@ -366,12 +396,27 @@ export function AdminLayout() {
     });
   }
 
-  function update(key, value, message) {
-    setData((old) => ({
-      ...old,
-      [key]: value,
-    }));
-
+  async function update(key, value, message) {
+    setError("");
+    let next;
+    if (key === "settings") {
+      next = await call("/settings", "PUT", value);
+    } else {
+      const before = new Map(data[key].map((item) => [item.id, item]));
+      const changed = value.find((item) => before.has(item.id) && JSON.stringify(before.get(item.id)) !== JSON.stringify(item));
+      if (!changed) {
+        setData((old) => ({ ...old, [key]: value }));
+        setNotice(message);
+        return;
+      }
+      const path = key === "approvals"
+        ? `/approvals/${changed.id}`
+        : key === "reports"
+          ? `/reports/${changed.id}`
+          : `/accounts/${changed.role}/${changed.id}`;
+      next = await call(path, "PATCH", changed);
+    }
+    setData(next);
     setNotice(message);
   }
 
@@ -416,7 +461,7 @@ export function AdminLayout() {
         />
       </>,
 
-      (values) => {
+      async (values) => {
         const next = data[key].map((item) =>
           item.id === row.id
             ? {
@@ -426,7 +471,7 @@ export function AdminLayout() {
             : item,
         );
 
-        update(
+        await update(
           key,
           next,
           (row.name || row.id) +
@@ -1392,7 +1437,7 @@ export function AdminSettings() {
     setMessage("Unsaved changes");
   }
 
-  function save(event) {
+  async function save(event) {
     event.preventDefault();
 
     if (
@@ -1405,13 +1450,16 @@ export function AdminSettings() {
       return;
     }
 
-    update(
-      "settings",
-      draft,
-      "Demo settings saved.",
-    );
-
-    setMessage("Saved for this preview.");
+    try {
+      await update(
+        "settings",
+        draft,
+        "Platform settings saved.",
+      );
+      setMessage("Settings saved.");
+    } catch (requestError) {
+      setMessage(requestError.message);
+    }
   }
 
   return (

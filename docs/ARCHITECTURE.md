@@ -118,7 +118,7 @@ The existing portal consumes an overview DTO shaped for its current React state.
 
 ## Management service — port 5004
 
-The teammate backend is the starting point, but its separate authentication flow must be removed or adapted.
+The management service is a safe local adaptation of the teammate service's responsibilities. It runs on port 5004, delegates identity and session verification to central auth, and maps canonical documents to the existing administration portal.
 
 Responsibilities:
 
@@ -131,6 +131,8 @@ Responsibilities:
 - Moderate records without unsafe default deletion.
 
 Permanent deletion should be exceptional. Suspension, rejection, archival, or soft deletion is safer for shared relational data.
+
+The implemented API provides a consolidated read model plus focused approval, account-status, moderation, and settings mutations. Password hashes are explicitly excluded from account queries. Administrator invitation is not persisted until a secure activation contract is added.
 
 ## AI agent service — port 8000
 
@@ -180,10 +182,10 @@ The browser must not invoke privileged AI endpoints directly. Student and organi
 | Concern | Current | Target |
 |---|---|---|
 | Identity storage | `student`, `company`, `management` | Implemented in central auth |
-| Token authority | Central auth locally; teammate management auth still pending removal | Central auth only |
+| Token authority | Central auth for all four backend services | Implemented |
 | Student data | Shared canonical collections with DTO mapping | Implemented |
 | Organisation backend | Dedicated service and connected portal on port 5003 | Implemented; broader endpoint integration tests remain |
-| Management backend | External, separate auth | Adapted service on 5004 |
+| Management backend | Adapted service and connected portal on port 5004 | Implemented baseline; invitation flow pending |
 | AI integration | Secured FastAPI service and student bridge | Live provider validation pending configured key |
 | API gateway | Empty directory | Optional future component |
 

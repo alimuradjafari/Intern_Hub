@@ -22,15 +22,15 @@ This document records the status of the local repository and distinguishes imple
 | Authentication backend | Unified canonical account repositories, JWT, refresh rotation, logout, sessions, role guards, management seed | Unit tests, startup, health, and protected-route checks pass | Implemented and tested |
 | Password recovery | Frontend pages only | No backend endpoints | Pending backend |
 | Email verification | Account field exists | No verification flow | Pending |
-| Organisation approval | Pending state and page exist | No complete approval-to-login integration | Partial |
+| Organisation approval | Admin review persists `verified` and approval metadata; auth enforces verification | Mapper tests, startup, auth guard, and build pass | Implemented baseline |
 | Student portal | Dashboard, profile, internships, applications, files, workspace, support, notifications on shared collections | Mapping tests, service health, protected-route check, lint, and build pass | Implemented and tested |
 | Student matching | Local skill-overlap ranking and optional external matcher call | Integrated fallback behavior exists | Implemented baseline |
 | Organisation portal | Figma-aligned React portal connected to a canonical organisation service | Mapper tests, service startup, Atlas connection, health/auth guards, and web build pass | Implemented and tested |
-| Administration portal | Figma-aligned React portal and views | Not connected to an API | Frontend implemented; integration pending |
-| Management backend | Exists in teammate repository | Read-only code audit completed | Available for adaptation |
+| Administration portal | Existing React design connected to canonical management APIs | Service tests, Atlas startup, health/auth guards, lint, and build pass | Implemented and tested |
+| Management backend | Safe local adaptation on port 5004 using central auth | Focused mapper tests and live read-only startup pass | Implemented baseline |
 | AI agent | Secured FastAPI service, student CV bridge, consent flow, and both matching directions | Python tests, health, authorization, student tests, lint, and build pass | Integrated; live Groq CV test pending configured key |
-| Shared database migration | Contract agreed in principle | Shared data not inspected during audit | Pending approval |
-| Automated tests | No cohesive suite | Student/management test scripts are absent or placeholders | Pending |
+| Shared database architecture | Canonical repositories and approved extensions implemented | Read-only schema inspection and service startup checks pass | Implemented |
+| Automated tests | Focused suites exist for every backend service; web lint/build checks exist | All service suites and the production web build pass together | Baseline implemented; E2E/CI pending |
 
 ## Implemented local functionality
 
@@ -76,7 +76,7 @@ This document records the status of the local repository and distinguishes imple
 
 - Forgot-password and reset-password screens have no backend flow.
 - Email verification remains pending.
-- The teammate management service must still be changed to trust the unified auth service instead of issuing its own tokens.
+- Password recovery and email verification still need backend implementation.
 
 ### Organisation portal
 
@@ -87,8 +87,10 @@ This document records the status of the local repository and distinguishes imple
 
 ### Administration portal
 
-- Local UI is not connected to the teammate management backend.
-- The teammate backend provides useful endpoints but has a separate JWT contract, broad CORS, destructive delete operations, limited validation, and no meaningful automated tests.
+- The local Figma-aligned UI now loads accounts, company approvals, reports, metrics, and platform settings from the management service.
+- The service trusts only central auth `/me` administrator identities and does not issue competing tokens.
+- Approval, suspension, moderation, and settings updates are validated and additive; permanent-delete endpoints were deliberately excluded.
+- Administrator invitation remains a UI preview until a secure one-time invitation and account-activation flow is implemented.
 
 ### AI agent
 
@@ -107,9 +109,7 @@ This document records the status of the local repository and distinguishes imple
 ## Pending functionality
 
 - Read-only field and index compatibility inspection during each owning service refactor.
-- Management integration with the shared schema.
-- Management service integration on port 5004 using the local frontend.
-- Secure AI service integration on port 8000.
+- Secure administrator invitation and activation.
 - Password recovery and email verification.
 - Comprehensive automated tests and CI.
 - Deployment configuration, monitoring, and production hardening.
@@ -120,6 +120,8 @@ This document records the status of the local repository and distinguishes imple
 - The `internhub-auth:dev` image builds successfully, connects through runtime configuration, returns HTTP 200, and reaches Docker's `healthy` state.
 - Student, Organisation, AI, and Web images build successfully and pass their container health checks.
 - Docker Compose starts the full in-scope system, all services pass health checks, and private service-name networking works.
+- All five core services (`internhub-auth`, `internhub-ai`, `internhub-student`, `internhub-organisation`, `internhub-web`) are deployed **Live** on Render via `render.yaml`.
+- `management-service` is merged into `main` with `Dockerfile`, `.dockerignore`, NGINX `/api/management` proxy, and a `render.yaml` entry ready to sync on Render.
 - Five Kubernetes Deployments, five ClusterIP Services, health probes, CPU/memory requests & limits, an Ingress (`k8s/ingress.yaml`), and a `student` HPA (`k8s/hpa.yaml`) pass `kubectl kustomize k8s` rendering checks.
 - Base Deployments and Services were previously verified running in Docker Desktop Kubernetes (`internhub` namespace); Docker Desktop is currently stopped, so applying the updated manifests, verifying `kube-proxy`, installing NGINX Ingress Controller + Metrics Server, and recording load/recovery/rollback evidence remain next.
 
@@ -133,9 +135,9 @@ This document records the status of the local repository and distinguishes imple
 
 ## Test limitations
 
-- Auth has ad hoc scripts rather than a repeatable unit/integration suite.
-- Student and organisation services have focused contract/mapper tests but not complete endpoint integration coverage.
+- Student, organisation, and management services have focused contract/mapper tests but not complete endpoint integration coverage.
 - The web project has lint/build commands but no component or end-to-end tests.
-- Teammate management and AI repositories do not provide adequate automated coverage.
-- Database-connected scripts were not run during the audit because shared database access was explicitly prohibited.
+- The AI service has deterministic schema/security tests; live Groq extraction still requires a configured provider key and synthetic CV.
+- All Node and Python unit suites pass together. Web lint exits successfully with known non-blocking warnings in legacy student/dashboard components.
+- Auth, student, organisation, management, and AI service startup/health guards have been checked during their owning phases; authenticated browser E2E testing remains pending test accounts.
 

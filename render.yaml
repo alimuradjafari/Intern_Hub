@@ -90,6 +90,25 @@ services:
         sync: false
 
   - type: web
+    name: internhub-management
+    runtime: docker
+    plan: free
+    dockerContext: ./backend/services/management-service
+    dockerfilePath: ./backend/services/management-service/Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_NAME
+        value: internhub
+      - key: MONGODB_URI
+        sync: false
+      - key: WEB_ORIGIN
+        sync: false
+      - key: AUTH_URL
+        sync: false
+
+  - type: web
     name: internhub-web
     runtime: docker
     plan: free
@@ -102,4 +121,6 @@ services:
       - key: STUDENT_UPSTREAM
         sync: false
       - key: ORGANISATION_UPSTREAM
+        sync: false
+      - key: MANAGEMENT_UPSTREAM
         sync: false

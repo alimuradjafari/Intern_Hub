@@ -188,27 +188,28 @@ MongoDB will stay in Atlas. We will not commit real secrets or send real emails 
 
 ## Step 5: Public deployment on Render
 
-`render.yaml` deploys all five services as Docker web services on Render (free tier; services sleep after 15 minutes idle).
+`render.yaml` deploys all six services as Docker web services on Render (free tier; services sleep after 15 minutes idle).
 
 ### Why does Web proxy `/api/*`?
 
-Auth uses `HttpOnly`, `Secure`, and `SameSite=Strict` cookies. If the website and Auth live on different public subdomains, browsers block those cookies. `web/nginx.conf.template` forwards `/api/auth`, `/api/student`, `/api/organisation`, and `/api/public` to the backend services so the browser sees one single HTTPS origin.
+Auth uses `HttpOnly`, `Secure`, and `SameSite=Strict` cookies. If the website and Auth live on different public subdomains, browsers block those cookies. `web/nginx.conf.template` forwards `/api/auth`, `/api/student`, `/api/organisation`, `/api/management`, and `/api/public` to the backend services so the browser sees one single HTTPS origin.
 
 ### How to deploy
 
 1. Go to [Render](https://render.com) → **New** → **Blueprint**, connect `alimuradjafari/Intern_Hub` (`main` branch).
-2. Render reads `render.yaml` and creates 5 services: `internhub-auth`, `internhub-ai`, `internhub-student`, `internhub-organisation`, and `internhub-web`.
+2. Render reads `render.yaml` and creates 6 services: `internhub-auth`, `internhub-ai`, `internhub-student`, `internhub-organisation`, `internhub-management`, and `internhub-web`.
 3. Fill in the prompted environment variables (never commit these values to Git):
-   - `MONGODB_URI`: your Atlas connection string (all 4 backend services).
+   - `MONGODB_URI`: your Atlas connection string (all 5 backend services).
    - `JWT_ACCESS_SECRET` & `COOKIE_SECRET`: two different 64-character hex strings (for `internhub-auth`).
    - `AI_SERVICE_KEY`: same shared secret on `internhub-ai`, `internhub-student`, and `internhub-organisation`.
    - `GROQ_API_KEY`: optional until running live Groq CV extraction (`internhub-ai`).
-4. After Render assigns the 5 `https://*.onrender.com` URLs, set the service URL variables and redeploy:
-   - `WEB_ORIGIN` = `https://<internhub-web-url>` (on `auth`, `student`, `organisation`)
-   - `AUTH_URL` = `https://<internhub-auth-url>/api/auth` (on `student`, `organisation`)
+4. After Render assigns the 6 `https://*.onrender.com` URLs, set the service URL variables and redeploy:
+   - `WEB_ORIGIN` = `https://<internhub-web-url>` (on `auth`, `student`, `organisation`, `management`)
+   - `AUTH_URL` = `https://<internhub-auth-url>/api/auth` (on `student`, `organisation`, `management`)
    - `AI_AGENT_URL` = `https://<internhub-ai-url>` (on `student`, `organisation`)
    - `AUTH_UPSTREAM` = `https://<internhub-auth-url>` (on `web`)
    - `STUDENT_UPSTREAM` = `https://<internhub-student-url>` (on `web`)
    - `ORGANISATION_UPSTREAM` = `https://<internhub-organisation-url>` (on `web`)
+   - `MANAGEMENT_UPSTREAM` = `https://<internhub-management-url>` (on `web`)
 5. Keep `EMAIL_DELIVERY_ENABLED=false` during testing.
 6. Verify your MongoDB Atlas Network Access allows Render's outbound connections (or `0.0.0.0/0` temporarily for class demos).
